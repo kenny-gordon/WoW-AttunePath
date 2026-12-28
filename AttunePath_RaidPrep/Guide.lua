@@ -215,15 +215,7 @@ local function drawResist(list)
     if none then list:Add("Nothing with 15 or more for your class.", 0) end
 end
 
-local STANDING = { { 42000, "Exalted" }, { 21000, "Revered" }, { 9000, "Honored" }, { 3000, "Friendly" }, { 0, "Neutral" } }
-local function standing(faction)
-    local rep, above = ns.RepWith(faction), nil
-    for _, s in ipairs(STANDING) do
-        if rep >= s[1] then return s[2] .. (above and (", %d to %s"):format(above[1] - rep, above[2]) or "") end
-        above = s
-    end
-    return "below Neutral"
-end
+local standing = ns.Standing
 local function lockout(name)
     for i = 1, GetNumSavedInstances and GetNumSavedInstances() or 0 do
         local saved, _, reset, _, locked = GetSavedInstanceInfo(i)
@@ -259,36 +251,6 @@ local function drawRaids(list)
     list:Add("Molten Core  " .. GREY .. "not open|r", 0, nil, "GameFontNormal")
     list:Add("Molten Core is not in WoW: Forever yet and Blizzard has given no date, so there is no attunement to do. The old quest is in "
         .. "the game's data but not available.", 12)
-end
-
--- Which reputations stop you from getting somewhere, and which only sell extras.
-local ARGENT, HONORED = 529, 9000
-local function drawReps(list)
-    local function need(name, faction, goal, done, reason, how)
-        done = done or ns.RepWith(faction) >= goal
-        list:Add((done and TICK or OPEN) .. name, 0, nil, "GameFontHighlight",
-            { right = done and "|cff6fbf6fdone|r" or GOLD .. standing(faction) .. "|r" })
-        list:Add(reason, 18)
-        if not done then list:Add(GREY .. how .. "|r", 18) end
-        list.y = list.y + 6
-    end
-    list:Add("Needed: these two block something", 0, nil, "GameFontNormal")
-    need("Argent Dawn, Honored", ARGENT, HONORED, ns.Count(22014, true) > 0 or ns.QuestDone(8961),
-        "Only for the Tier 0.5 set: it lets you buy the Hallowed Brazier (120g). Not doing that set? Then skip this.",
-        "Stratholme and Scholomance, wearing the Argent Dawn Commission. The Tier 0.5 guide has the fastest order.")
-    need("The Watchers, Honored", ns.WATCHERS, HONORED, ns.QuestDone(96266),
-        "Only for the last three bosses of the Barrow Deeps: it sells the Intricate Filigree (200g) for the Brooch of the "
-            .. "Wardens. The first five bosses need nothing.",
-        "Comes from raiding, not farming: trash to Friendly first, then 700 a boss. About two weekly clears.")
-    list:Add("Comes by itself: do not farm it", 0, nil, "GameFontNormal")
-    list:Add("- Guardians of Hyjal: Friendly opens crafting recipes. The Hyjal quests and raid trash take you there.", 0)
-    list:Add("- Your home city: Honored makes epic riding 100g cheaper. Most characters have it from leveling quests.", 0)
-    list.y = list.y + 6
-    list:Add("Skip, unless you want what they sell", 0, nil, "GameFontNormal")
-    list:Add("- Timbermaw Hold and Thorium Brotherhood: recipes. For an enchant you only need an enchanter who knows it.", 0)
-    list:Add("- Cenarion Circle, Hydraxian Waterlords, Barkskin Burrow: nothing in these guides needs them.", 0)
-    list.y = list.y + 6
-    list:Add(GREY .. "Onyxia's Lair, Hyjal Summit and the Onyxia attunement need no reputation at all.|r", 0)
 end
 
 local function needs()
@@ -370,6 +332,11 @@ ns.RegisterGuide({
             list:Add((have >= all and TICK or OPEN) .. ("%s: |cffffd100%d of %d|r"):format(text, have, all), 8,
                 { tip = "Click: open the list", click = function() ns.ShowTab(tab) end }, "GameFontHighlight")
         end
+        if raid() ~= "onyxia" then
+            local faction = raid() == "hyjal" and ns.HYJAL or ns.WATCHERS
+            list:Add((faction == ns.HYJAL and "Guardians of Hyjal: " or "The Watchers: ") .. GOLD .. standing(faction) .. "|r", 8,
+                { tip = "Click: plan this reputation", click = function() ns.PlanReputation(faction) end }, "GameFontHighlight")
+        end
         line("Enchanted pieces", "enchants", ns.EnchantCount())
         line("Consumables in your bags", "consumables", ns.ConsumableCount())
     end,
@@ -391,7 +358,6 @@ ns.RegisterGuide({
         { id = "consumables", label = "Consumables", draw = drawConsumables },
         { id = "resist", label = "Resistance", draw = drawResist },
         { id = "raids", label = "Raids", draw = drawRaids },
-        { id = "reps", label = "Reputation", draw = drawReps },
     },
     finished = "Ready to raid. Good luck!",
 })

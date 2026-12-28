@@ -22,6 +22,10 @@ ns.places = {
     regal     = { 1451, 61.0, 78.8, "Hive'Regal, Silithus" },
     corin     = { 1423, 52.5, 58.0, "Corin's Crossing, Eastern Plaguelands" },
     lighthope = { 1423, 71.8, 50.3, "Miranda Breechlock, Light's Hope Chapel" },
+    duke     = { 1423, 71.6, 50.1, "Duke Nicholas Zverenhoff, Light's Hope Chapel" },
+    betina   = { 1423, 71.7, 49.9, "Betina Bigglezink, Light's Hope Chapel" },
+    leonid   = { 1423, 71.9, 48.3, "Leonid Barthalomew, Light's Hope Chapel" },
+    gregor   = { 1452, 61.4, 39.0, "Gregor Greystone, Everlook" },
     anthion   = { 1423, 26.1, 11.3, "Anthion Harmon, Stratholme main gate" },
     tyr       = { 1423, 76.0, 72.0, "Tyr's Hand, Eastern Plaguelands" },
     diremaul  = { 1444, 59.2, 45.1, "Dire Maul, Feralas" },
@@ -192,3 +196,5 @@ for id, name in pairs({
     [16736] = "Belt of Valor",
     [16737] = "Gauntlets of Valor",
 }) do ns.names[id] = name end
+
+ns.honored = { 529, 9000, "Honored with the Argent Dawn" }

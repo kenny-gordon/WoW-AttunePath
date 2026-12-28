@@ -13,6 +13,7 @@
 ## SavedVariablesPerCharacter: AttunePathDB
 
 Core.lua
+Shared.lua
 Addons.lua
 UI.lua
 Overview.lua

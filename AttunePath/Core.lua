@@ -18,6 +18,24 @@ function ns.QuestDone(q) return any(q, flagged) end
 function ns.QuestOn(q) return any(q, onLog) end
 function ns.QuestReady(q) return any(q, ready) end
 function ns.Count(item, bank) return C_Item.GetItemCount(item, bank or false) or 0 end
+-- Reputation, counted from the start of Neutral. "Friendly, 2300 to Honored" for the text.
+function ns.RepWith(faction)
+    local data = C_Reputation.GetFactionDataByID(faction)
+    return data and data.currentStanding or 0
+end
+function ns.Thousands(n)
+    n = math.floor(n)
+    return n >= 1000 and ("%d,%03d"):format(math.floor(n / 1000), n % 1000) or tostring(n)
+end
+local STANDING = { { 42000, "Exalted" }, { 21000, "Revered" }, { 9000, "Honored" }, { 3000, "Friendly" }, { 0, "Neutral" } }
+function ns.Standing(faction)
+    local rep, above = ns.RepWith(faction), nil
+    for _, s in ipairs(STANDING) do
+        if rep >= s[1] then return s[2] .. (above and (", %s to %s"):format(ns.Thousands(above[1] - rep), above[2]) or "") end
+        above = s
+    end
+    return ("Below Neutral, %s to go"):format(ns.Thousands(-rep))
+end
 ns.names = {} -- item names the guides bring along, used until the game has loaded its own
 function ns.Print(text) print("|cffffc83dAttunePath|r: " .. text) end
 
@@ -42,13 +60,14 @@ function ns.Packs()
                 levels = C_AddOns.GetAddOnMetadata(i, "X-AttunePath-Levels") or "",
                 notes = C_AddOns.GetAddOnMetadata(i, "Notes") or "",
                 icon = C_AddOns.GetAddOnMetadata(i, "IconTexture"),
+                order = tonumber((C_AddOns.GetAddOnMetadata(i, "X-AttunePath-Order"))),
                 shared = (C_AddOns.GetAddOnMetadata(i, "X-AttunePath-Shared") or "") ~= "",
                 commands = " " .. (C_AddOns.GetAddOnMetadata(i, "X-AttunePath-Commands") or "") .. " ",
             }
         end
     end
     table.sort(ns.packs, function(a, b)
-        local x, y = tonumber(a.levels:match("^%d+")) or 0, tonumber(b.levels:match("^%d+")) or 0
+        local x, y = a.order or tonumber(a.levels:match("^%d+")) or 0, b.order or tonumber(b.levels:match("^%d+")) or 0
         if x ~= y then return x < y end
         return a.title < b.title
     end)
@@ -108,11 +127,11 @@ local function load(pack)
     end
     local guide = ns.guides[pack.id]
     local route = guide.build(ns.faction, ns.class)
-    if not route or #route == 0 then
+    if not route or (#route == 0 and not guide.mayBeEmpty) then
         ns.Print(pack.title .. " has no route for this character.")
         return nil
     end
-    if route[1].order then table.sort(route, function(a, b) return a.order < b.order end) end
+    if route[1] and route[1].order then table.sort(route, function(a, b) return a.order < b.order end) end
     guide.items = {} -- quest -> the steps that collect items for it, so its hand-in can check them again
     for _, stop in ipairs(route) do
         for _, step in ipairs(stop.steps) do
@@ -182,9 +201,11 @@ local function together()
     return guide, join(routes), members
 end
 
+local findTwins
 function ns.Activate(id)
     if not id then return false end
     local guide, route, members
+    ns.wantedId = id -- for a guide that plans differently on its own
     if id == TOGETHER then
         if not available(id) then return false end
         guide, route, members = together()
@@ -198,6 +219,7 @@ function ns.Activate(id)
     end
     if not guide then return false end
     ns.guide, ns.route, ns.members, ns.open, ns.state = guide, route, members, {}, nil
+    findTwins()
     ns.tabs = {}
     for _, one in ipairs(members) do
         if one.needs and #ns.tabs == 0 then ns.tabs[1] = { id = "shopping", label = "Shopping", draw = ns.DrawShopping } end
@@ -237,6 +259,31 @@ local function ownObjective(quest, part)
         end
     end
     return best
+end
+
+-- The same quest step in two guides is shown once: the optional one gives way to the main one, then a guide that `yields`.
+function findTwins()
+    local first = {}
+    for _, stop in ipairs(ns.route) do
+        for _, step in ipairs(stop.steps) do
+            step.twin, step.stop = nil, stop
+            if step.a or step.t or step.o then
+                local k = key(step)
+                local other = first[k]
+                if not other then first[k] = step
+                elseif other.g ~= step.g then
+                    local mine = (step.opt and 2 or 0) + (step.g.yields and 1 or 0)
+                    local its = (other.opt and 2 or 0) + (other.g.yields and 1 or 0)
+                    if mine < its then other.twin, first[k] = step, step else step.twin = other end
+                end
+            end
+        end
+    end
+end
+local function hidden(step, stop)
+    if step.g.hidden and step.g.hidden(step, stop) then return true end
+    local twin = step.twin
+    return twin ~= nil and not (twin.g.hidden and twin.g.hidden(twin, twin.stop))
 end
 
 function ns.IsDone(step)
@@ -331,7 +378,7 @@ function ns.Evaluate()
         local view = { stop = stop, steps = {}, left = 0 }
         for _, step in ipairs(stop.steps) do
             local c, own = step.c, step.g
-            if not (own.hidden and own.hidden(step, stop)) then
+            if not hidden(step, stop) then
                 local done = ns.IsDone(step)
                 local can, wait = false, nil
                 if done then can = false
@@ -629,10 +676,11 @@ local function command(text, again)
     if text == "guides" or text == "guide" then ns.ShowTab("guides") return end
     if text == "options" or text == "option" or text == "config" then ns.ShowTab("options") return end
     text = text:match("^guide%s+(%S+)$") or text
+    if text == "reps" or text == "reputation" then text = "rep" end
     if text == TOGETHER or text == "both" or text == "attune" then
         if ns.Activate(available(TOGETHER) and TOGETHER or (ns.SharedPacks()[1] or {}).id) then
             ns.Print("now showing " .. ns.guide.title .. ".")
-        else ns.Print("turn on Onyxia, Tier 0.5 or Raid prep first (/ap guides).") end
+        else ns.Print("turn on Onyxia, Tier 0.5, Raid prep or Reputation first (/ap guides).") end
         return
     end
     local pack = ns.Pack(text)

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- New guide: Reputation. Pick Argent Dawn, The Watchers, Guardians of Hyjal, Timbermaw Hold or Thorium Brotherhood and a
+  standing. It works out which quests are worth doing and what fills the gap, or picks the faction your other guides need.
+- Every guide has the same pages now, starting with an Overview: what to do now, what you are waiting for, and your progress.
+- Goals: a target level for Leveling, how far to go for Tier 0.5, which raid for Raid prep, and which faction for Reputation.
+  Steps and shopping you do not need for your goal are left out.
+- The Argent Dawn page of Tier 0.5 and the Reputation page of Raid prep moved to the Reputation guide.
 - Hand-ins check your bags, gold and reputation first. If something is missing, the step says what, tells you if it is in
   your bank, and is held back while the route goes on with other steps. A chat line tells you when you have everything.
 - Item names no longer show as "item 16714" when the game has not loaded them yet.

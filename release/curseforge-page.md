@@ -28,15 +28,17 @@ AttunePath shows what to do next, ticks steps off as you do them, and sets a way
 
 - **Leveling 1-60:** a route for every race, built from the quests that give the best experience for the time they take. It picks up at your level.
 - **Onyxia attunement:** the full chain to the Drakefire Amulet, for both factions.
-- **Tier 0.5 set:** the dungeon set upgrades, with materials, gold and Argent Dawn reputation.
-- **Raid prep:** arcanums, which reputations you need and which you can skip, and a check of your enchants, consumables and resistances for your spec.
+- **Tier 0.5 set:** the dungeon set upgrades, with materials and gold. Pick how far you want to go.
+- **Raid prep:** pick a raid and your spec, and get arcanums and a check of your enchants, consumables and resistances for your spec.
+- **Reputation:** Argent Dawn, The Watchers, Guardians of Hyjal, Timbermaw Hold and Thorium Brotherhood. Pick a standing and it plans the quests, hand-ins and runs, or tells you that you can skip it.
 - **Gold making:** the weekly quest, profession cooldowns, quests that pay gold, farms and what sells, with a gold goal.
 - **Seasonal events:** opens on the event that is on now, or helps you prepare for the next one.
 
-Onyxia, Tier 0.5 and Raid prep can run together as one route, so each dungeon trip counts for all of them.
+Onyxia, Tier 0.5, Raid prep and Reputation can run together as one route, so each dungeon trip counts for all of them.
 
 ## Features
 
+- An overview per guide: what to do now, what you are waiting for, and how far you are from your goal
 - A small tracker with your current step, and a window with the whole route
 - A shopping list that adds up what your guides need, counting your bags and bank
 - Every guide is a separate addon that only loads when you use it, and you can turn off the ones you do not want
@@ -55,6 +57,7 @@ No other addon is needed. If you have them, AttunePath uses Questie (quest spots
 ## Good to know
 
 - English only for now.
+- Reputation amounts come from quest data and players' guides. Where sources disagree, the guide says so.
 - Gold per hour and prices are players' reports from December 2026. They differ per realm.
 - Lunar Festival steps come from Classic and may differ in this version of the game. Some later events only have dates.
 

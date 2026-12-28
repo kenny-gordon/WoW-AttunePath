@@ -20,6 +20,19 @@ function ns.SetGoal(guide, id, value)
     ns.UpdateUI()
 end
 
+-- Opens the Reputation guide on a faction, next to the guides showing when it is one of them.
+function ns.PlanReputation(faction, standing)
+    if not ns.Available("rep") then ns.Print("turn on the Reputation guide first (/ap guides).") return end
+    local goals = ns.db.goals.rep or {}
+    ns.db.goals.rep = goals
+    goals.faction = faction
+    if standing then goals["to" .. faction] = standing end
+    local inside = false
+    for _, one in ipairs(ns.members or {}) do inside = inside or one.id == "rep" end
+    ns.Activate(inside and ns.guide.id or "rep")
+    ns.ShowTab("overview")
+end
+
 local changing -- the goal whose choices are open: guide id .. goal id
 local function drawGoal(list, guide, goal)
     local key = guide.id .. goal.id

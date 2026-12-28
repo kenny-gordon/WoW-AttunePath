@@ -60,7 +60,7 @@ function ns.BuildRoute(faction, class)
             { a = 5251, par = true, opt = true })
         T("betina", "Rep: accept The Flesh Does Not Lie (Stratholme, +100)", { a = 5212, par = true, opt = true })
         T("leonid", "Rep: accept Houses of the Holy (Stratholme, +100)", { a = 5243, par = true, opt = true })
-        T("lighthope", "Buy the Hallowed Brazier now if you are Honored (120g). Needed in Stage 4, see the Argent Dawn page",
+        T("lighthope", "Buy the Hallowed Brazier now if you are Honored (120g). Needed in Stage 4, see the Reputation guide",
             { i = { 22014, 1 }, q = 8961, par = true, opt = true, later = true, need = brazier }) -- needed, but not yet
     end
     local function stratholme(order)
@@ -200,7 +200,7 @@ function ns.BuildRoute(faction, class)
     T("asharell", "Kill Executor Asharell with a full group: Ash of Asharell", { i = { 279415, 1 }, q = 8961 })
     T("brm", "Blackrock Depths: Lord Incendius drops the Incendicite", { i = { 21987, 1 }, q = 8961 })
     T("brm", "UBRS: Pyroguard Emberseer drops the Ember", { i = { 21988, 1 }, q = 8961 })
-    T("lighthope", "Hallowed Brazier, if you could not buy it earlier (120g, needs Argent Dawn Honored: see the Argent Dawn page)",
+    T("lighthope", "Hallowed Brazier, if you could not buy it earlier (120g, needs Argent Dawn Honored: see the Reputation guide)",
         { i = { 22014, 1 }, q = 8961, late = 2, need = brazier })
     T("bodley", "Turn in all four to Bodley, accept Components of Importance", { t = 8961, a = r1.first, late = 2 })
     S(360, "First relic: " .. r1.relic)

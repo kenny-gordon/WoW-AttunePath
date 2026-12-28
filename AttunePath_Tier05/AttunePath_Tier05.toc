@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: AttunePath: Tier 0.5 set
-## Notes: Upgrades the dungeon set. With shopping list, set pieces and Argent Dawn reputation.
+## Notes: Upgrades the dungeon set. With shopping list and set pieces.
 ## Author: Metalbullz
 ## Version: 1.0.0-beta1
 ## X-License: GPL-3.0
@@ -12,9 +12,8 @@
 ## X-AttunePath-Title: Tier 0.5 set
 ## X-AttunePath-Levels: 55-60
 ## X-AttunePath-Shared: 1
-## X-AttunePath-Commands: rep shopping gear
+## X-AttunePath-Commands: shopping gear
 
 Data.lua
 Route.lua
-Rep.lua
 Guide.lua
