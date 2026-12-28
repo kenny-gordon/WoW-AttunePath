@@ -75,7 +75,8 @@ WoW only finds new folders when it starts, so restart the game after adding one.
 Step fields: `c` chain, `at` place (`{ uiMapID, x, y, name }` or a key of the guide's `places`), `text`, and one of
 `a` accept quest, `t` hand in quest, `o` quest objective (`part` names one of several), `i` item `{ id, count }` for
 quest `q`, `lvl` reach a level. A quest can be a list of ids (any of them counts). `par` = can be done at any time,
-`opt` = optional, `after` = quests that must be done before this one can be accepted. For anything else, give a step a
+`need` = items, gold or reputation without which the step is held back (see `short` in `Core.lua`), `bring` = the same, but only
+a warning, `opt` = optional, `after` = quests that must be done before this one can be accepted. For anything else, give a step a
 `key` (unique name) and `done()`, and if you like `count()` (progress text) or `tab` (opens that tab when clicked).
 
 Optional guide fields: `needs()`, `gold()` and `also()` (fill the Shopping tab, which adds up all open guides), `tabs` (`{ { id, label, draw = function(list) } }`), `tracker(list)`, `tooltip(itemID)`,

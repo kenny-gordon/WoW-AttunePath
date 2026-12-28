@@ -2,6 +2,7 @@
 -- Reputation values are base amounts, before racial or Legacy bonuses.
 local _, ns = ...
 local FACTION, HONORED, BRAZIER = 529, 9000, 22014
+ns.honored = { FACTION, HONORED, "Honored with the Argent Dawn" }
 local STANDINGS = { "Hated", "Hostile", "Unfriendly", "Neutral", "Friendly", "Honored", "Revered", "Exalted" }
 
 for key, place in pairs({

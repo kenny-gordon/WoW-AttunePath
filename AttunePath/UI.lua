@@ -12,6 +12,7 @@ ns.TICK, ns.OPEN = TICK, OPEN
 local marks = { [TICK] = "done", [OPEN] = "open", [NOW] = "now", ["- "] = "dot" }
 local hud, window, tab
 local currentY = 0 -- where the current stop sits in the Route page
+local optionalY = 0 -- and where its optional part starts
 tab = "route"
 
 -- Drawing ----------------------------------------------------------------------------------------------
@@ -89,7 +90,8 @@ local function tag(step)
 end
 function ns.ItemName(id, fallback)
     local name = C_Item.GetItemNameByID(id)
-    return name or fallback or ("item " .. id)
+    if not name then ns.WantName(id) end
+    return name or fallback or ns.names[id] or ("item " .. id)
 end
 function ns.ItemData(id)
     return { item = id, click = function()
@@ -265,16 +267,27 @@ local function newList(parent, width, sections)
     return list
 end
 
-local function stepText(row)
+local function names(list)
+    local texts = {}
+    for i, one in ipairs(list) do texts[i] = type(one) == "table" and one[1] or one end
+    return table.concat(texts, ", ")
+end
+-- plain: under a heading that already says optional
+local function stepText(row, plain)
     local step = row.step
     local progress = not row.done and ns.Progress(step)
     local text = step.text .. (progress and (" |cffffd100(" .. progress .. ")|r") or "")
     if row.done then
         return TICK .. "|cff7f7f7f" .. step.text .. (ns.IsSkipped(step) and " (ticked by you)" or "") .. "|r"
     end
+    if step.opt and not step.later and not plain then text = text .. " |cff8fb4d8(optional)|r" end
+    local function warn(label, list) if list then text = text .. " |cffff9040(" .. label .. names(list) .. ")|r" end end
+    warn("missing: ", row.missing)
+    warn("bring for this stop: ", row.bring)
+    warn("take off first: ", row.wearing)
     if row.wait then text = text .. " |cffff9040(" .. row.wait .. ")|r" end
     local now = ns.state and ns.state.current == row
-    return (now and NOW or OPEN) .. tag(step) .. (row.can and text or ("|cffa0a0a0" .. text .. "|r"))
+    return (now and NOW or OPEN) .. tag(step) .. ((row.can or row.missing) and text or ("|cffa0a0a0" .. text .. "|r"))
 end
 local function stepData(row)
     local place = ns.Place(row.step)
@@ -386,6 +399,13 @@ local function drawHUD(state)
         hud.size:Hide()
         list:Add(ns.guide.finished or "Route complete. Grats! You can hide this in Options.", 0,
             { tip = "Click for the list of guides", click = function() ns.ShowTab("guides") end }, "GameFontNormal")
+        local left = 0
+        for _, view in ipairs(state.stops) do
+            for _, row in ipairs(view.steps) do if view.extra and not row.done then left = left + 1 end end
+        end
+        if left > 0 then
+            list:Add(("|cff8fb4d8%d optional steps left|r"):format(left), 0, { tip = "Click to see them", click = function() ns.ShowTab("route") end })
+        end
         list.y = list.y + 5
         for _, one in ipairs(ns.members) do if one.tracker then one.tracker(list) end end
     else
@@ -397,7 +417,7 @@ local function drawHUD(state)
                 nil, { right = part and ("|cff9d9d9d%d%%|r"):format(math.floor(part * 100)) or nil })
         end
         list:Add(view.stop.title, 0, view.stop.tip and { tip = view.stop.tip } or nil, "GameFontNormal",
-            { right = ("|cff9d9d9d%d/%d|r"):format(view.number, #state.stops) })
+            { right = ("|cff9d9d9d%d/%d|r"):format(view.number, state.main) })
         list.y = list.y + 2
         if small then
             list:Add(stepText(state.current), 0, stepData(state.current), nil, { now = true })
@@ -432,6 +452,15 @@ local function drawHUD(state)
             list:Add("Other guide, next up", 0, nil, "GameFontNormalSmall")
             list:Add(stepText(state.other), 6, stepData(state.other))
         end
+        if state.held and state.held.view ~= view then
+            list.y = list.y + 5
+            list:Add("Held back: " .. state.held.view.stop.title, 0, nil, "GameFontNormalSmall")
+            list:Add("|cffff9040Missing: " .. names(state.held.missing) .. "|r", 6, { tip = state.held.view.stop.title .. "\n" .. state.held.step.text
+                .. "\n|cff9d9d9dClick: see it in the route|r", click = function()
+                    ns.open[state.held.view.stop] = true
+                    ns.ShowTab("route")
+                end })
+        end
         list.y = list.y + 5
         for _, one in ipairs(ns.members) do if one.tracker then one.tracker(list) end end
     end
@@ -448,31 +477,52 @@ local function drawRoute(list, state)
             { tip = "Hidden steps still count.", click = function() ns.SetOption("hideDone", not hide or nil) end })
         list.y = list.y + 4
     end
+    if state.extra > 0 then
+        list:Add("|cff8fb4d8Optional steps are in their own part at the end. Click to go there.|r", 0,
+            { tip = "You can skip all of them.", click = function() ns.ScrollTo(optionalY) end })
+        list.y = list.y + 4
+    end
     if not state.current then list:Add(ns.guide.finished or "Route complete. Grats!", 0, nil, "GameFontNormal") end
+    -- With optional stops there are two headed parts: what you need, then what you can skip.
+    local headed, mainDone = nil, 0
+    for _, view in ipairs(state.stops) do if not view.extra and view.left == 0 then mainDone = mainDone + 1 end end
+    local function heading(extra)
+        if state.extra == 0 or headed == extra then return end
+        headed = extra
+        if extra then
+            optionalY = list.y
+            list:Add("Optional steps", 0, nil, "GameFontNormal", { right = "|cff8fb4d8skip or do any time|r" })
+            list:Add("|cffa8a6a0Nothing in the main steps needs these.|r", 0)
+        else
+            list:Add("Main steps", 0, nil, "GameFontNormal", { right = ("|cff9d9d9d%d of %d stops done|r"):format(mainDone, state.main) })
+        end
+        list.y = list.y + 4
+    end
     for _, view in ipairs(state.stops) do
         local current = state.current and state.current.view == view
-        local done = view.left == 0
-        local gone = hide -- every step is finished, also the optional ones
-        for _, row in ipairs(view.steps) do gone = gone and row.done end
+        local all, optional = true, true -- every step is finished; no step is required
+        for _, row in ipairs(view.steps) do all, optional = all and row.done, optional and row.step.opt end
+        local done, gone = view.left == 0 and (all or not optional), hide and all
         local open = ns.open[view.stop]
-        if open == nil then open = current or (not done and not ns.guide.folded) end
+        if open == nil then open = current or (not done and not ns.guide.folded and not view.extra) end
+        if not gone then heading(view.extra or false) end
         if current then currentY = list.y end
         local colour = done and "ff7f8f7f" or current and "ffffc83d" or "ffe0d8c0"
         if not gone then
             local finished, count = 0, 0
             for _, row in ipairs(view.steps) do
-                if not row.step.opt then finished, count = finished + (row.done and 1 or 0), count + 1 end
+                if view.extra or not row.step.opt then finished, count = finished + (row.done and 1 or 0), count + 1 end
             end
             list:Add(("|c%s%d. %s|r"):format(colour, view.number, view.stop.title), 0, {
                 tip = "Click to fold or unfold",
                 click = function() ns.open[view.stop] = not open ns.UpdateUI() end,
             }, "GameFontNormal", { card = true, lit = current, fold = open and "-" or "+",
-                right = done and "|cff6fbf6fdone|r" or ("|cff9d9d9d%d/%d|r"):format(finished, count) })
+                right = done and "|cff6fbf6fdone|r" or optional and not view.extra and "|cff8fb4d8optional|r" or ("|cff9d9d9d%d/%d|r"):format(finished, count) })
             if open then
                 if view.stop.tip then list:Add("|cffa8a6a0" .. view.stop.tip .. "|r", 26) end
                 for _, row in ipairs(view.steps) do if not (hide and row.done) then
                     local now = row == state.current
-                    list:Add(stepText(row), now and 20 or 26, stepData(row), "GameFontHighlight", now and { now = true } or nil)
+                    list:Add(stepText(row, view.extra), now and 20 or 26, stepData(row), "GameFontHighlight", now and { now = true } or nil)
                 end end
             end
             if open then list.y = list.y + 8 end
@@ -602,24 +652,39 @@ local function drawGuides(list)
     if #ns.Packs() == 0 then list:Add("No guide packs are installed or enabled.", 0) end
 end
 
--- One list for every guide showing. Besides needs(), a guide can have gold() -> { { amount, note, done } } and
+-- One list for every guide showing. Besides needs(), a guide can have gold() -> { { amount, note, done, opt = true } } and
 -- also() -> { { done, text } }.
 function ns.DrawShopping(list)
     list:Add("Everything still to buy or farm, added up over the guides you have open. Counts include your bank. Shift-click an "
         .. "item to link it.", 0)
     list.y = list.y + 6
-    local handed, cost, unpriced = 0, 0, 0
+    local handed, cost, unpriced, extras = 0, 0, 0, false
     local needs, sorted = ns.Needs(), {}
-    for _, item in ipairs(needs) do if ns.Count(item.id, true) < item.need then sorted[#sorted + 1] = item end end
-    for _, item in ipairs(needs) do if ns.Count(item.id, true) >= item.need then sorted[#sorted + 1] = item end end
+    local anyExtra, shownPart = false, nil
+    for _, item in ipairs(needs) do anyExtra = anyExtra or (item.need > 0 and item.must == 0) end
+    for _, optional in ipairs({ false, true }) do
+        for _, item in ipairs(needs) do
+            if ns.Count(item.id, true) < item.need and (item.must == 0) == optional then sorted[#sorted + 1] = item end
+        end
+        for _, item in ipairs(needs) do
+            if ns.Count(item.id, true) >= item.need and (item.must == 0) == optional then sorted[#sorted + 1] = item end
+        end
+    end
     for _, item in ipairs(sorted) do
         if item.need == 0 then handed = handed + 1
         else
+            if anyExtra and shownPart ~= (item.must == 0) then
+                shownPart = item.must == 0
+                list.y = list.y + (shownPart and 8 or 0)
+                list:Add(shownPart and "Optional" or "Needed for the main steps", 0, nil, "GameFontNormal")
+            end
             local have, notes = ns.Count(item.id, true), {}
             for i, n in ipairs(item.notes) do notes[i] = (#item.notes > 1 and n[1] .. " for " or "") .. n[2] end
             local ok = have >= item.need
             local price = not ok and ns.Price(item.id)
-            if price then cost = cost + price * (item.need - have) elseif not ok then unpriced = unpriced + 1 end
+            local short = math.max(0, item.must - have)
+            extras = extras or not ok and item.need > item.must
+            if price then cost = cost + price * short elseif short > 0 then unpriced = unpriced + 1 end
             list:Add(("%s%s  |cff9d9d9d%s%s|r"):format(ok and TICK or OPEN, ns.ItemName(item.id, item.name), table.concat(notes, "; "),
                 price and "; " .. ns.Money(price) .. " each" or ""), 0, ns.ItemData(item.id), "GameFontHighlight",
                 { right = ("|c%s%d/%d|r"):format(ok and "ff6fbf6f" or "ffffd100", have, item.need) })
@@ -627,7 +692,7 @@ function ns.DrawShopping(list)
     end
     if handed > 0 then list:Add(TICK .. "|cff7f7f7f" .. handed .. " more already handed in or used|r", 0) end
     if cost > 0 then
-        list:Add("Buying what is missing: |cffffd100" .. ns.Money(cost) .. "|r at your last Auctionator scan" .. (unpriced > 0
+        list:Add("Buying what is missing" .. (extras and ", without the optional items" or "") .. ": |cffffd100" .. ns.Money(cost) .. "|r at your last Auctionator scan" .. (unpriced > 0
             and ", without " .. unpriced .. " that it has no price for" or ""), 0, nil, "GameFontHighlight")
     end
     local left, fees = 0, false
@@ -638,7 +703,7 @@ function ns.DrawShopping(list)
                 list:Add("Gold", 0, nil, "GameFontNormal")
                 fees = true
             end
-            if not g[3] then left = left + g[1] end
+            if not g[3] and not g.opt then left = left + g[1] end
             list:Add((g[3] and TICK or OPEN) .. g[1] .. "g " .. g[2], 0)
         end
     end

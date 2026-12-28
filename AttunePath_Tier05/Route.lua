@@ -12,6 +12,18 @@ function ns.BuildRoute(faction, class)
     local home = horde and "mokvar" or "deliana"
     local boss = horde and "Mokvar" or "Deliana"
     local stops, stop = {}, nil
+    -- What the hand-ins take: Tier 0 pieces of a stage, or the materials of a quest.
+    local function pieces(stage)
+        local list = {}
+        for _, g in ipairs(ns.tier0[class]) do if g[4] == stage then list[#list + 1] = { g[2], 1 } end end
+        return list
+    end
+    local function mats(quest)
+        local list = {}
+        for _, m in ipairs(ns.materials) do if m[4] == quest then list[#list + 1] = { m[1], m[2], m[3] } end end
+        return list
+    end
+    local brazier = { gold = 120, rep = ns.honored }
     local function S(order, title, tip, shared)
         stop = { order = order, title = title, tip = tip, shared = shared, steps = {} }
         stops[#stops + 1] = stop
@@ -33,7 +45,7 @@ function ns.BuildRoute(faction, class)
         T("keltheril", "12 Frozen Ectoplasm: Anguished and Suffering Highborne, beside the Distiller",
             { i = { 21936, 12 }, q = 8924 })
         T("viel", "Buy the Fel Elemental Rod from Vi'el now (40g). Saves a whole trip back",
-            { i = { 21939, 1 }, q = 8928, par = true })
+            { i = { 21939, 1 }, q = 8928, par = true, need = { gold = 40 } })
         T("gregor", "Rep: accept Duke Nicholas Zverenhoff in Everlook (+50, handed in at your next stop)",
             { a = 6030, par = true, opt = true })
     end
@@ -47,7 +59,7 @@ function ns.BuildRoute(faction, class)
         T("betina", "Rep: accept The Flesh Does Not Lie (Stratholme, +100)", { a = 5212, par = true, opt = true })
         T("leonid", "Rep: accept Houses of the Holy (Stratholme, +100)", { a = 5243, par = true, opt = true })
         T("lighthope", "Buy the Hallowed Brazier now if you are Honored (120g). Needed in Stage 4, see the Argent Dawn page",
-            { i = { 22014, 1 }, q = 8961, par = true, opt = true })
+            { i = { 22014, 1 }, q = 8961, par = true, opt = true, later = true, need = brazier }) -- needed, but not yet
     end
     local function stratholme(order)
         S(order, "Stratholme: 45-minute Baron", "Bring 3 Dark Iron Bar, 20 Enchanted Leather, 3 Mooncloth, 4 Cured Rugged "
@@ -55,23 +67,26 @@ function ns.BuildRoute(faction, class)
             .. "Rep: wear the Commission, and clear the Living side first if you can, so the Baron also counts for "
             .. "Above and Beyond.")
         T("anthion", "Use the Ghost Revealer at the main gate. Turn in to Anthion, accept Dead Man's Plea",
-            { t = horde and 8930 or 8929, a = 8945 })
+            { t = horde and 8930 or 8929, a = 8945, bring = { items = mats(8947) } })
         T("anthion", "Undead side: kill Baron Rivendare within 45 minutes of opening the gate", { o = 8945 })
         T("anthion", "Talk to Ysida in the Baron's room before you leave: turn in, accept Proof of Life",
             { t = 8945, a = 8946 })
         T("anthion", "Anthion: turn in Proof of Life, accept Strange Request", { t = 8946, a = 8947 })
-        T("anthion", "Anthion: hand over the leather, cloth, bars and hides, accept Old Friend", { t = 8947, a = 8948 })
+        T("anthion", "Anthion: hand over the leather, cloth, bars and hides, accept Old Friend", { t = 8947, a = 8948,
+            need = { items = mats(8947) } })
     end
     local function diremaul(order)
         S(order, "Dire Maul: all in one visit", "Order: East (key), North (ogres, library), West (ghosts), library again. "
             .. "Bring 4 Dark Rune and 8 Large Brilliant Shard.")
         T("diremaul", "East: chase Pusillin for the Crescent Key (skip if someone in the group can open the doors)",
             { i = { 18249, 1 }, q = 8950, par = true, opt = true })
-        T("diremaul", "Library: turn in to Falrin Treeshaper, accept Falrin's Vendetta", { t = 8948, a = 8949 })
+        T("diremaul", "Library: turn in to Falrin Treeshaper, accept Falrin's Vendetta", { t = 8948, a = 8949,
+            bring = { items = mats(8950) } })
         T("diremaul", "North: 25 Ogre Warbeads (Blackrock Spire ogres drop them too)", { o = 8949 })
         T("diremaul", "Library: turn in Vendetta, accept Instigator's Enchantment", { t = 8949, a = 8950 })
         T("diremaul", "West: Jeering Spectre's Essence from the ghosts", { i = { 22224, 1 }, q = 8950 })
-        T("diremaul", "Library: turn in with the runes and shards, accept The Challenge", { t = 8950, a = 9015 })
+        T("diremaul", "Library: turn in with the runes and shards, accept The Challenge", { t = 8950, a = 9015,
+            need = { items = mats(8950) } })
     end
     local function challenge(order)
         S(order, "Blackrock Depths: The Challenge", "Full group. Theldren's team ignores threat: plan crowd control. "
@@ -91,7 +106,7 @@ function ns.BuildRoute(faction, class)
         T("silithus", "15 Silithus Venom Samples from scorpids and spiders", { i = { 22381, 15 }, q = brac })
         S(30, "Orgrimmar: bracers")
         T(home, "Hand in bracers, 15 samples and 20g. Tier 0.5 bracers! Accept A Supernatural Device",
-            { t = brac, a = 8923 })
+            { t = brac, a = 8923, need = { items = pieces(1), gold = 20 } })
         S(40, "Gadgetzan: Mux")
         T("mux", "Turn in the Sealed Venom Container, accept The Ectoplasmic Distiller", { t = 8923, a = 8921 })
         S(60, "Burning Steppes: Volcanic Ash", "Lower Blackrock Spire next door drops several Tier 0 pieces: check the "
@@ -99,7 +114,8 @@ function ns.BuildRoute(faction, class)
         ash()
         S(90, "Gadgetzan: Distiller", "Bring 1 Delicate Arcanite Converter, 4 Greater Eternal Essence, 10 Stonescale Oil, "
             .. "25 Volcanic Ash and 40g.")
-        T("mux", "Hand in the materials and 40g, accept Hunting for Ectoplasm", { t = 8921, a = 8924 })
+        T("mux", "Hand in the materials and 40g, accept Hunting for Ectoplasm", { t = 8921, a = 8924,
+            need = { items = mats(8921), gold = 40 } })
         S(100, "Silithus: ectoplasm", "Each Distiller use burns one Goblin Rocket Fuel. You get 8; carry spares.")
         scorched()
         S(110, "Winterspring: ectoplasm and rod")
@@ -115,14 +131,15 @@ function ns.BuildRoute(faction, class)
         T("mux", "Turn in the Fel Elemental Rod straight away, accept Return to Mokvar", { t = 8928, a = 8978 })
         S(230, "Orgrimmar: belt and gloves")
         T(home, "Turn in the Ghost Revealer quest (keep the item), accept Just Compensation", { t = 8978, a = belt })
-        T(home, "Hand in belt and gloves for Tier 0.5, accept In Search of Anthion", { t = belt, a = 8930 })
+        T(home, "Hand in belt and gloves for Tier 0.5, accept In Search of Anthion", { t = belt, a = 8930,
+            need = { items = pieces(2) } })
         stratholme(250)
         diremaul(270)
         challenge(290)
         parting(300)
         S(310, "Orgrimmar: boots, legs, shoulders")
         T(home, "Hand in boots, legs and shoulders for Tier 0.5, accept Bodley's Unfortunate Fate",
-            { t = boots, a = { 8960, 9032 } })
+            { t = boots, a = { 8960, 9032 }, need = { items = pieces(3) } })
     else
         S(10, "Ironforge: start Tier 0.5", "Buy your Tier 0 bracers (BoE) first. Set your hearthstone here.")
         T(home, "Accept An Earnest Proposition from Deliana", { a = brac })
@@ -131,14 +148,15 @@ function ns.BuildRoute(faction, class)
             { i = { 21928, 15 }, q = brac })
         S(70, "Ironforge: bracers")
         T(home, "Hand in bracers, 15 samples and 20g. Tier 0.5 bracers! Accept A Supernatural Device",
-            { t = brac, a = 8922 })
+            { t = brac, a = 8922, need = { items = pieces(1), gold = 20 } })
         S(80, "Gadgetzan: Mux")
         T("mux", "Turn in the Sealed Blood Container, accept The Ectoplasmic Distiller", { t = 8922, a = 8921 })
         S(90, "Burning Steppes: Volcanic Ash")
         ash()
         S(110, "Gadgetzan: Distiller", "Bring 1 Delicate Arcanite Converter, 4 Greater Eternal Essence, 10 Stonescale Oil, "
             .. "25 Volcanic Ash and 40g.")
-        T("mux", "Hand in the materials and 40g, accept Hunting for Ectoplasm", { t = 8921, a = 8924 })
+        T("mux", "Hand in the materials and 40g, accept Hunting for Ectoplasm", { t = 8921, a = 8924,
+            need = { items = mats(8921), gold = 40 } })
         S(120, "Silithus: ectoplasm", "Each Distiller use burns one Goblin Rocket Fuel. You get 8; carry spares.")
         scorched()
         S(130, "Winterspring: ectoplasm and rod")
@@ -155,14 +173,15 @@ function ns.BuildRoute(faction, class)
         T("mux", "Turn in the Fel Elemental Rod straight away, accept Return to Deliana", { t = 8928, a = 8977 })
         S(190, "Ironforge: belt and gloves", "Hearth here from Winterspring.")
         T(home, "Turn in the Ghost Revealer quest (keep the item), accept Just Compensation", { t = 8977, a = belt })
-        T(home, "Hand in belt and gloves for Tier 0.5, accept In Search of Anthion", { t = belt, a = 8929 })
+        T(home, "Hand in belt and gloves for Tier 0.5, accept In Search of Anthion", { t = belt, a = 8929,
+            need = { items = pieces(2) } })
         stratholme(200)
         diremaul(210)
         challenge(220)
         parting(230)
         S(240, "Ironforge: boots, legs, shoulders")
         T(home, "Hand in boots, legs and shoulders for Tier 0.5, accept Bodley's Unfortunate Fate",
-            { t = boots, a = 8960 })
+            { t = boots, a = 8960, need = { items = pieces(3) } })
     end
 
     -- Stage 4 --------------------------------------------------------------------------------------
@@ -175,7 +194,7 @@ function ns.BuildRoute(faction, class)
     T("brm", "Blackrock Depths: Lord Incendius drops the Incendicite", { i = { 21987, 1 }, q = 8961 })
     T("brm", "UBRS: Pyroguard Emberseer drops the Ember", { i = { 21988, 1 }, q = 8961 })
     T("lighthope", "Hallowed Brazier, if you could not buy it earlier (120g, needs Argent Dawn Honored: see the Argent Dawn page)",
-        { i = { 22014, 1 }, q = 8961, late = 2 })
+        { i = { 22014, 1 }, q = 8961, late = 2, need = brazier })
     T("bodley", "Turn in all four to Bodley, accept Components of Importance", { t = 8961, a = r1.first, late = 2 })
     S(360, "First relic: " .. r1.relic)
     T(r1.place, r1.relic .. " from " .. r1.source, { i = { r1.item, 1 }, q = r1.first })
@@ -194,7 +213,8 @@ function ns.BuildRoute(faction, class)
     T("bodley", "Turn in to Bodley, accept Final Preparations", { t = r2.right, a = 8994 })
     S(410, "Blackrock Spire: bracers")
     T("brm", "40 Blackrock Bracers from the orcs in LBRS and UBRS", { i = { 22138, 40 }, q = 8994 })
-    T("bodley", "Turn in with 1 Flask of Supreme Power, accept Mea Culpa, Lord Valthalak", { t = 8994, a = 8995 })
+    T("bodley", "Turn in with 1 Flask of Supreme Power, accept Mea Culpa, Lord Valthalak", { t = 8994, a = 8995,
+        need = { items = mats(8994) } })
     S(420, "Upper Blackrock Spire: Lord Valthalak", "Drain his mana, spread ranged out, kill adds at once, and save big "
         .. "cooldowns for phase 2.")
     T("brm", "Summon Valthalak in The Beast's room, kill him, then use the Amulet on his corpse", { o = 8995 })
@@ -202,6 +222,6 @@ function ns.BuildRoute(faction, class)
     T("bodley", "Turn in to Bodley, accept Back to the Beginning", { t = 8996, a = horde and 8998 or 8997 })
     S(430, (horde and "Orgrimmar" or "Ironforge") .. ": TIER 0.5 COMPLETE")
     T(home, "Turn in to " .. boss .. ", accept Saving the Best for Last", { t = horde and 8998 or 8997, a = helm })
-    T(home, "Hand in helm and chest", { t = helm })
+    T(home, "Hand in helm and chest", { t = helm, need = { items = pieces(4) } })
     return stops
 end

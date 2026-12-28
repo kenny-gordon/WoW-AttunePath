@@ -50,6 +50,9 @@ ns.spellNames = {
     [1328948] = "Speed",
 }
 ns.itemNames = {
+    [12360] = "Arcanite Bar",
+    [16309] = "Drakefire Amulet",
+    [277153] = "Intricate Filigree",
     [1419] = "Worn Leather Boots",
     [1422] = "Worn Leather Gloves",
     [1445] = "Blackrock Pauldrons",

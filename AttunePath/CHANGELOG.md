@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Hand-ins check your bags, gold and reputation first. If something is missing, the step says what, tells you if it is in
+  your bank, and is held back while the route goes on with other steps. A chat line tells you when you have everything.
+- Item names no longer show as "item 16714" when the game has not loaded them yet.
+- Stratholme and Dire Maul warn you before the trip if you do not have the materials to hand in there.
+- The route has two headed parts, Main steps and Optional steps. Optional steps inside a main stop say so.
+- Helm and leg enchants (arcanums) are optional now: they come last, never hold up the route, and say what they give.
+- The shopping list separates what the main steps need from what is optional, and leaves optional items out of the totals.
+
 ## 1.0.0-beta1
 
 First public version, for WoW: Forever (interface 16001). Please report anything that is wrong or does not advance.

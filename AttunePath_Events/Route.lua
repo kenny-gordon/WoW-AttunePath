@@ -109,7 +109,7 @@ function build.winter(S, add, one, horde)
     add(vendor, "Turn in Metzen the Reindeer", { t = q.metzen, hide = forty })
     add(father, "Turn in A Smokywood Pastures' Thank You!", { t = q.thanks, hide = thirty })
     add(vendor, "Accept The Hero of the Day. It costs 5 gold and a Deeprock Salt for 5 holly, so only for fun", { a = q.hero, after = { q.metzen }, opt = true, hide = forty })
-    add(horde and "hollyH" or "hollyA", "Use the Holly Preserver with one Deeprock Salt and 5 gold", { t = q.hero, opt = true, hide = forty })
+    add(horde and "hollyH" or "hollyA", "Use the Holly Preserver with one Deeprock Salt and 5 gold", { t = q.hero, opt = true, need = { items = { { 8150, 1, "Deeprock Salt" } }, gold = 5 }, hide = forty })
     S("New Year", "Only on 31 December and 1 January.")
     local newYear = one.on and ((month == 12 and monthDay == 31) or (month == 1 and monthDay == 1))
     add(not horde and "operator" or nil, "Accept New Year Celebrations! from a Wonderform Operator (31 December and 1 January)"

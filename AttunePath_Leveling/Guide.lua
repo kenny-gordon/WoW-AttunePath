@@ -87,7 +87,7 @@ local function sleepingBag(faction)
     local first, second, id = west, barrens, 79008
     if faction == "Horde" then first, second, id = barrens, west, 79007 end
     local function at(kind, quest, text, place) return step(kind, quest, text, place[1], place[2], place[3], place[4]) end
-    return { title = "Extra: Cozy Sleeping Bag", from = 14, to = MAX, extra = true,
+    return { title = "Cozy Sleeping Bag", from = 14, to = MAX, extra = true,
         tip = "Six clicks across the world, no kills: about 10,900 XP in all, and a bag that gives up to +3% XP for two hours. "
             .. "Do not travel for it. Pick up each part when the route brings you there (it shows in the tracker).",
         steps = {
@@ -342,7 +342,7 @@ ns.RegisterGuide({
     event = function(event) if event == "PLAYER_XP_UPDATE" or event == "PLAYER_LEVEL_UP" then trackXP() end end,
     progress = function(state)
         local current = state.current and state.current.view
-        return ("|cffffc83dLevel %d%s|r"):format(level, current and (", stop %d of %d"):format(current.number, #state.stops) or "")
+        return ("|cffffc83dLevel %d%s|r"):format(level, current and (", stop %d of %d"):format(current.number, state.main) or "")
     end,
     tracker = tracker,
     finished = "Level 60. Grats! Type /ap together for Onyxia, Tier 0.5 and Raid prep in one route.",

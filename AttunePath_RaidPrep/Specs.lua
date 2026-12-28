@@ -4,17 +4,18 @@
 local _, ns = ...
 setmetatable(ns, { __index = AttunePath }) -- the core's helpers
 
--- item = the finished arcanum, libram, quest, mats = { itemID, amount }
-local rapidity = { item = 18329, libram = 18332, quest = 7483, mats = { { 18335, 1 }, { 14344, 2 }, { 12938, 2 } } }
-local focus = { item = 18330, libram = 18333, quest = 7484, mats = { { 18335, 1 }, { 14344, 4 }, { 12753, 2 } } }
+-- item = the finished arcanum, gives = its bonus (item tooltips, December 2026), libram, quest, mats = { itemID, amount }
+local rapidity = { item = 18329, gives = "+1% haste", libram = 18332, quest = 7483, mats = { { 18335, 1 }, { 14344, 2 }, { 12938, 2 } } }
+local focus = { item = 18330, gives = "+8 spell damage and healing", libram = 18333, quest = 7484, mats = { { 18335, 1 }, { 14344, 4 }, { 12753, 2 } } }
 local function voracity(item, stat)
-    return { item = item, stat = stat, libram = 11737, quest = 4484, gold = 30, mats = { { 11754, 1 }, { 11951, 4 }, { 11563, 4 } } }
+    return { item = item, stat = stat, gives = "+8 " .. stat, libram = 11737, quest = 4484, gold = 30, mats = { { 11754, 1 }, { 11951, 4 }, { 11563, 4 } } }
 end
 ns.arcanums = {
     rap = rapidity, foc = focus,
     vstr = voracity(11645, "Strength"), vsta = voracity(11646, "Stamina"), vagi = voracity(11647, "Agility"),
     vspi = voracity(11649, "Spirit"),
-    con = { item = 11642, libram = 11733, quest = 4481, gold = 30, mats = { { 11754, 1 }, { 8411, 1 }, { 11952, 4 } } },
+    con = { item = 11642, gives = "+150 health", libram = 11733, quest = 4481, gold = 30,
+        mats = { { 11754, 1 }, { 8411, 1 }, { 11952, 4 } } },
 }
 ns.arcanums.rap.lydros, ns.arcanums.foc.lydros = true, true
 

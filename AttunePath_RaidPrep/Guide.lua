@@ -29,10 +29,11 @@ local function enchantLines()
     end
     return lines
 end
-function ns.EnchantCount()
+-- needed: leave out the helm and legs of specs whose best enchant there is an arcanum. Those are optional.
+function ns.EnchantCount(needed)
     local have, all = 0, 0
     for _, l in ipairs(enchantLines()) do
-        if l.worn then
+        if l.worn and not (needed and ns.arcanums[l.line[1]]) then
             all = all + 1
             if l.worn.enchanted then have = have + 1 end
         end
@@ -92,7 +93,7 @@ local function drawEnchants(list)
             0, item and ns.ItemData(item) or nil, "GameFontHighlight")
     end
     list.y = list.y + 8
-    list:Add("The arcanums for helm and legs are steps in the Route. Everything else: an enchanter, or the Auction House for armor "
+    list:Add("The arcanums for helm and legs are optional: their steps are at the end of the Route. Everything else: an enchanter, or the Auction House for armor "
         .. "kits. Rings and trinkets cannot be enchanted.", 0)
 end
 
@@ -292,7 +293,8 @@ local function needs()
     local list = {}
     for _, one in ipairs(ns.plan) do
         local made = one.missing()
-        local function add(id, each) list[#list + 1] = { id, each * made, one.name, made == 0, name = ns.itemNames[id] } end
+        local function add(id, each) list[#list + 1] = { id, each * made, one.name .. ", optional", made == 0, name = ns.itemNames[id],
+            opt = true } end
         add(one.arcanum.libram, 1)
         for _, m in ipairs(one.arcanum.mats) do add(m[1], m[2]) end
     end
@@ -306,7 +308,7 @@ local function gold()
     for _, one in ipairs(ns.plan) do
         if one.arcanum.gold then
             local made = one.missing()
-            list[#list + 1] = { one.arcanum.gold * math.max(1, made), "for " .. one.name, made == 0 }
+            list[#list + 1] = { one.arcanum.gold * math.max(1, made), "for " .. one.name .. ", optional", made == 0, opt = true }
         end
     end
     list[#list + 1] = { 200, "for the Intricate Filigree (Brooch of the Wardens)", ns.QuestDone(96266) or ns.Count(277153, true) > 0 }

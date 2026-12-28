@@ -18,6 +18,7 @@ function ns.QuestDone(q) return any(q, flagged) end
 function ns.QuestOn(q) return any(q, onLog) end
 function ns.QuestReady(q) return any(q, ready) end
 function ns.Count(item, bank) return C_Item.GetItemCount(item, bank or false) or 0 end
+ns.names = {} -- item names the guides bring along, used until the game has loaded its own
 function ns.Print(text) print("|cffffc83dAttunePath|r: " .. text) end
 
 -- Guide packs -----------------------------------------------------------------------------------------
@@ -112,7 +113,16 @@ local function load(pack)
         return nil
     end
     if route[1].order then table.sort(route, function(a, b) return a.order < b.order end) end
-    for _, stop in ipairs(route) do for _, step in ipairs(stop.steps) do step.g = guide end end
+    guide.items = {} -- quest -> the steps that collect items for it, so its hand-in can check them again
+    for _, stop in ipairs(route) do
+        for _, step in ipairs(stop.steps) do
+            step.g = guide
+            if step.i and (not step.opt or step.later) then
+                guide.items[step.q] = guide.items[step.q] or {}
+                table.insert(guide.items[step.q], step)
+            end
+        end
+    end
     return guide, route
 end
 
@@ -125,7 +135,7 @@ local function join(routes)
             local order = stop.order or i
             local one = at[order]
             if not one then
-                one = { order = order, title = stop.shared or stop.title, named = stop.shared ~= nil, tips = {}, steps = {}, from = 0 }
+                one = { order = order, title = stop.shared or stop.title, named = stop.shared ~= nil, tips = {}, steps = {}, from = 0, extra = true }
                 at[order], stops[#stops + 1] = one, one
             elseif stop.shared then
                 if not one.named then one.title, one.named = stop.shared, true end
@@ -133,6 +143,7 @@ local function join(routes)
                 one.title = one.title .. " + " .. stop.title
             end
             one.from = one.from + 1
+            one.extra = one.extra and stop.extra
             one.alone = one.alone or stop.title
             if stop.tip then one.tips[#one.tips + 1] = stop.tip end
             for _, step in ipairs(stop.steps) do
@@ -245,6 +256,56 @@ function ns.ToggleSkip(step)
 end
 function ns.IsSkipped(step) return ns.db.skip[key(step)] == true end
 
+-- What you are short of. need = { items = { { id, amount, name } }, gold = 20, rep = { faction, standing, "Honored with X" } },
+-- or a function that returns that. Gives nil, or a list of { text, item = , amount = , gold = , rep = }.
+local function short(need, items)
+    if type(need) == "function" then need = need() end
+    local list, seen = {}, {}
+    local function item(id, amount, name)
+        local have = ns.Count(id)
+        if seen[id] or have >= amount or (amount == 1 and C_Item.IsEquippedItem(id)) then return end
+        seen[id] = true
+        local bank = math.min(amount - have, ns.Count(id, true) - have)
+        list[#list + 1] = { (amount > 1 and (amount - have) .. " " or "") .. ns.ItemName(id, name)
+            .. (bank > 0 and (amount > 1 and " (" .. bank .. " in your bank)" or " (in your bank)") or ""), item = id, amount = amount }
+    end
+    for _, i in ipairs(items or {}) do item(i[1], i[2], i[3]) end
+    if need then
+        for _, i in ipairs(need.items or {}) do item(i[1], i[2], i[3]) end
+        if need.rep then
+            local data = C_Reputation.GetFactionDataByID(need.rep[1])
+            local left = need.rep[2] - (data and data.currentStanding or 0)
+            if left > 0 then list[#list + 1] = { ("%s (%d to go)"):format(need.rep[3], left), rep = need.rep } end
+        end
+        if need.gold and need.gold > 0 and GetMoney() < need.gold * 10000 then
+            list[#list + 1] = { ("%dg (you have %s)"):format(need.gold, ns.Money(GetMoney())), gold = need.gold }
+        end
+    end
+    return #list > 0 and list or nil
+end
+
+-- What still stops a step you could otherwise do now. Hand-ins also check the items their quest collected on the way,
+-- except items you ticked by hand.
+function ns.Missing(step)
+    local items = {}
+    for _, q in ipairs(type(step.t) == "table" and step.t or { step.t }) do
+        if ns.QuestOn(q) then
+            for _, one in ipairs(step.g.items[q] or {}) do
+                if not ns.IsSkipped(one) then items[#items + 1] = { one.i[1], one.i[2] } end
+            end
+        end
+    end
+    return short(step.need, items)
+end
+-- Pieces to hand in that you are still wearing: they have to be in your bags.
+local function wearing(step)
+    local list = {}
+    for _, i in ipairs(step.t and type(step.need) == "table" and step.need.items or {}) do
+        if C_Item.IsEquippedItem(i[1]) then list[#list + 1] = ns.ItemName(i[1], i[3]) end
+    end
+    return #list > 0 and list or nil
+end
+
 local function allDone(quests)
     for _, id in ipairs(quests) do if not ns.QuestDone(id) then return false end end
     return true
@@ -252,7 +313,8 @@ end
 
 -- Works out the whole state: which steps are done, which can be done now,
 -- the current stop, the next step of another chain, and what else can be
--- done on the map the player is on.
+-- done on the map the player is on. A step you lack something for is held back: the route goes on with what you can do.
+-- Stops marked `extra` are optional as a whole: they go after the main ones.
 function ns.Evaluate()
     local guide = ns.guide
     local state = { stops = {}, done = {}, total = {}, nearby = {} }
@@ -260,6 +322,7 @@ function ns.Evaluate()
     for _, chain in ipairs(guide.chains) do state.done[chain.id], state.total[chain.id], clear[chain.id] = 0, 0, true end
     for _, one in ipairs(ns.members) do if one.begin then one.begin() end end
     local first
+    local extraStops = {}
     for _, stop in ipairs(ns.route) do
         local view = { stop = stop, steps = {}, left = 0 }
         for _, step in ipairs(stop.steps) do
@@ -276,7 +339,13 @@ function ns.Evaluate()
                 elseif step.i then can = step.par or ns.QuestOn(step.q)
                 elseif own.canAccept then can, wait = own.canAccept(step)
                 else can = step.par or step.after ~= nil or clear[c] end
-                local row = { step = step, done = done, can = can or false, wait = wait, view = view }
+                local missing = can and ns.Missing(step) or nil
+                local row = { step = step, done = done, can = can and not missing or false, wait = wait, view = view, missing = missing }
+                if row.can then
+                    row.bring = step.bring and short(step.bring)
+                    row.wearing = wearing(step)
+                end
+                if missing and not step.opt then state.held = state.held or row end
                 view.steps[#view.steps + 1] = row
                 if not step.opt then state.total[c] = state.total[c] + 1 end
                 if done then
@@ -293,11 +362,15 @@ function ns.Evaluate()
         end
         state.current = state.current or view.wait -- nothing else to do here until then
         if #view.steps > 0 then
-            state.stops[#state.stops + 1] = view
-            view.number = #state.stops
+            view.extra = stop.extra
+            local list = stop.extra and extraStops or state.stops
+            list[#list + 1] = view
+            view.number = #list
         end
     end
-    state.current = state.current or first
+    state.main, state.extra = #state.stops, #extraStops
+    for _, view in ipairs(extraStops) do state.stops[#state.stops + 1] = view end
+    state.current = state.current or state.held or first
     if state.current then
         local here = C_Map.GetBestMapForUnit("player")
         local extras = {}
@@ -392,18 +465,19 @@ end
 -- Shopping -------------------------------------------------------------------------------------------
 
 -- What the guides showing still need, added up per item, so a stack two guides want is not counted twice.
--- A guide's needs() returns { { id, amount, note, done } }.
+-- A guide's needs() returns { { id, amount, note, done, opt = not required } }. must = the part that is required.
 function ns.Needs()
     local list, by = {}, {}
     for _, one in ipairs(ns.members or {}) do
         for _, n in ipairs(one.needs and one.needs() or {}) do
             local item = by[n[1]]
             if not item then
-                item = { id = n[1], need = 0, notes = {}, name = n.name }
+                item = { id = n[1], need = 0, must = 0, notes = {}, name = n.name }
                 by[n[1]], list[#list + 1] = item, item
             end
             if not n[4] then
                 item.need = item.need + n[2]
+                if not n.opt then item.must = item.must + n[2] end
                 item.notes[#item.notes + 1] = { n[2], n[3] }
             end
         end
@@ -414,6 +488,7 @@ end
 -- Refresh ------------------------------------------------------------------------------------------------
 
 local queued
+local waiting = setmetatable({}, { __mode = "k" }) -- steps held back at the last look
 function ns.Refresh()
     if queued or not ns.route then return end
     queued = true
@@ -423,7 +498,14 @@ function ns.Refresh()
         for _, one in ipairs(ns.members) do if one.refresh then one.refresh() end end
         ns.state = ns.Evaluate()
         -- Only when the step changes, so a waypoint you clicked yourself stays.
-        local step = ns.db.auto and ns.state.current and ns.state.current.step or nil
+        local current = ns.state.current
+        local step = ns.db.auto and current and not current.missing and current.step or nil
+        for _, view in ipairs(ns.state.stops) do
+            for _, row in ipairs(view.steps) do
+                if row.can and waiting[row.step] then ns.Print("|cff40ff40you have everything for:|r " .. row.step.text) end
+                waiting[row.step] = row.missing and not row.step.opt or nil
+            end
+        end
         local before = lastStep
         lastStep = ns.state.current and ns.state.current.step
         if before and before ~= lastStep and before.i and ns.IsDone(before) and not ns.IsSkipped(before) then
@@ -436,6 +518,14 @@ function ns.Refresh()
         end
         ns.UpdateUI()
     end)
+end
+
+-- The game loads the name of an item you have not seen yet only when asked. Ask once, and draw again when it is there.
+local asked, awaited = {}, {}
+function ns.WantName(id)
+    if asked[id] then return end
+    asked[id], awaited[id] = true, true
+    C_Item.RequestLoadItemDataByID(id)
 end
 
 -- Tooltip notes from the guides showing, e.g. "keep this item".
@@ -476,6 +566,13 @@ events:SetScript("OnEvent", function(_, event, arg)
         ns.SetFighting(event == "PLAYER_REGEN_DISABLED")
         return
     end
+    if event == "ITEM_DATA_LOAD_RESULT" then
+        if awaited[arg] then
+            awaited[arg] = nil
+            ns.Refresh()
+        end
+        return
+    end
     if event == "ADDON_LOADED" then
         if arg ~= ADDON then return end
         AttunePathDB = AttunePathDB or {}
@@ -504,7 +601,7 @@ events:SetScript("OnEvent", function(_, event, arg)
 end)
 for _, event in ipairs({ "ADDON_LOADED", "PLAYER_LOGIN", "QUEST_ACCEPTED", "QUEST_REMOVED", "QUEST_TURNED_IN",
     "QUEST_LOG_UPDATE", "BAG_UPDATE_DELAYED", "ZONE_CHANGED_NEW_AREA", "UPDATE_FACTION", "PLAYER_LEVEL_UP",
-    "PLAYER_XP_UPDATE", "PLAYER_ENTERING_WORLD", "PLAYER_EQUIPMENT_CHANGED",
+    "PLAYER_XP_UPDATE", "PLAYER_ENTERING_WORLD", "PLAYER_EQUIPMENT_CHANGED", "PLAYER_MONEY", "ITEM_DATA_LOAD_RESULT",
     "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED" }) do
     events:RegisterEvent(event)
 end

@@ -100,3 +100,15 @@ ns.dungeonTips = {
         "Crafting armor to sell to a vendor: prices were cut on 10 November.",
     } },
 }
+
+-- English names, for as long as the game has not loaded an item's own name yet.
+for id, name in pairs({
+    [12359] = "Thorium Bar",
+    [12363] = "Arcane Crystal",
+    [12808] = "Essence of Undeath",
+    [14256] = "Felcloth",
+    [248819] = "Fel Crystal",
+    [251291] = "Heavy Thorium Bar",
+    [7076] = "Essence of Earth",
+    [8150] = "Deeprock Salt",
+}) do ns.names[id] = name end

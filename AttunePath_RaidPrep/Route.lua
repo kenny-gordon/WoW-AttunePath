@@ -104,18 +104,39 @@ function ns.BuildRoute(faction)
     local function handIn(at, one, who, after)
         local gold = one.arcanum.gold
         R(at, ("Trade the libram and materials%s to %s for %s"):format(gold and (" and " .. gold .. "g") or "", who, one.name),
-            { key = "make:" .. one.arcanum.item, after = after, done = function() return one.missing() == 0 end })
+            { key = "make:" .. one.arcanum.item, after = after, done = function() return one.missing() == 0 end,
+                need = function()
+                    local n, items = one.missing(), { { one.arcanum.libram, one.missing() } }
+                    for _, m in ipairs(one.arcanum.mats) do items[#items + 1] = { m[1], m[2] * n } end
+                    return { items = items, gold = (gold or 0) * n }
+                end })
         R(at, "Use it on your " .. (#one.slots == 2 and "helm and legs" or one.slots[1] == 1 and "helm" or "legs"),
             { key = "wear:" .. one.arcanum.item, done = function() return one.open() == 0 end,
                 count = function() return (#one.slots - one.open()) .. "/" .. #one.slots end })
     end
 
-    -- Arcanums ------------------------------------------------------------------------------------------
+    -- Arcanums: optional, so they come after everything else and never become the current step. ------------------------------------------------------------------------------------------
     local lydros, firestar = {}, {}
     for _, one in ipairs(plan) do
         local list = one.arcanum.lydros and lydros or firestar
         list[#list + 1] = one
     end
+    -- What a list of arcanums is good for, e.g. "+8 Stamina on your helm".
+    local function gives(list)
+        local parts = {}
+        for _, one in ipairs(list) do
+            parts[#parts + 1] = one.arcanum.gives .. " on your " .. (#one.slots == 2 and "helm and legs, each" or one.slots[1] == 1 and "helm" or "legs")
+        end
+        return "Gives " .. table.concat(parts, ", ") .. ". You lose it when you replace the piece, "
+            .. "so wait for one you will keep. "
+    end
+    local function optional(first)
+        for i = first, #stops do
+            stops[i].extra = true
+            for _, step in ipairs(stops[i].steps) do step.opt = true end
+        end
+    end
+    local firstOptional = #stops + 1
     local legends = horde and 7481 or 7482
     if #lydros > 0 then
         local elven, who = horde and "elven" or "elvenA", horde and "Sage Korolusk" or "Scholar Runethorn"
@@ -124,13 +145,13 @@ function ns.BuildRoute(faction)
             for _, one in ipairs(lydros) do if one.missing() > 0 then return false end end
             return true
         end
-        S(horde and 265 or 205, "Feralas: Elven Legends", "Opens the arcanum hand-ins in Dire Maul.")
+        S(600, "Helm and leg enchants: Elven Legends", gives(lydros) .. "Opens the arcanum hand-ins in Dire Maul.")
         R(elven, "Accept Elven Legends from " .. who, { a = legends, hide = made })
-        S(horde and 270 or 210, "Dire Maul: librams", "Librams drop from the ogres and satyrs here, and sell on the Auction "
-            .. "House.", "Dire Maul: all in one visit")
+        S(610, "Helm and leg enchants: Dire Maul librams", "Librams drop from the ogres and satyrs here, and sell on the Auction "
+            .. "House.")
         R("diremaul", "Find the Skeletal Remains of Telmius Dreamseeker, by the library", { o = legends, hide = made })
         for _, one in ipairs(lydros) do need("diremaul", one, one.arcanum.libram, 1, ns.NameOf(one.arcanum.libram)) end
-        S(horde and 275 or 215, "Feralas: arcanums")
+        S(620, "Helm and leg enchants: trade in Dire Maul")
         R(elven, "Turn in Elven Legends to " .. who, { t = legends, hide = made })
         for _, one in ipairs(lydros) do
             materials("diremaul", one)
@@ -138,18 +159,19 @@ function ns.BuildRoute(faction)
         end
     end
     if #firestar > 0 then
-        S(horde and 120 or 140, "Plaguelands: librams", nil, "Eastern Plaguelands: ectoplasm and librams")
+        S(630, "Helm and leg enchants: Plaguelands librams", gives(firestar))
         for _, one in ipairs(firestar) do
             need("plagued", one, one.arcanum.libram, 1, ns.NameOf(one.arcanum.libram)
                 .. " from the skeletons and ghouls around Andorhal, or the Auction House")
         end
-        S(horde and 180 or 160, "Burning Steppes: arcanums", "Black Diamonds drop in Blackrock Depths and Blackrock Spire. "
+        S(640, "Helm and leg enchants: trade in Burning Steppes", "Black Diamonds drop in Blackrock Depths and Blackrock Spire. "
             .. "The plants grow in Felwood.")
         for _, one in ipairs(firestar) do
             materials("brm", one)
             handIn("mathredis", one, "Mathredis Firestar", nil)
         end
     end
+    optional(firstOptional)
 
     -- Mount Hyjal ---------------------------------------------------------------------------------------
     local h = horde and 112 or 132 -- straight after Winterspring
@@ -200,7 +222,8 @@ function ns.BuildRoute(faction)
             done = function() local have, all = count() return have >= all end,
             count = function() local have, all = count() return have .. "/" .. all end })
     end
-    check("enchants", "Every enchantable slot enchanted", "enchants", ns.EnchantCount)
+    check("enchants", "Every slot enchanted, apart from the optional arcanums", "enchants",
+        function() return ns.EnchantCount(true) end)
     check("consumables", "Consumables for " .. spec.name .. " in your bags", "consumables", ns.ConsumableCount)
 
     S(510, "Onyxia's Lair", "40 players, weekly lockout. She breathes fire: this is the one raid where Blizzard itself tells you "
@@ -221,7 +244,10 @@ function ns.BuildRoute(faction)
     R("thera", "Join 5 fragments into the Corrupted Gemstone and take it to Thera", { t = 96265 })
     R("thera", "Accept Secret of the Barrow Deeps, part two", { a = 96266, after = { 96265 } })
     R("thera", "2 Arcanite Bars, 1 Greater Eternal Essence and 1 Intricate Filigree (200g from Nelanna Keeneye beside her, at "
-        .. "Honored)", { o = 96266 })
+        .. "Honored)", { o = 96266, need = function()
+            if ns.Count(277153, true) > 0 then return nil end
+            return { rep = { ns.WATCHERS, 9000, "Honored with The Watchers" }, gold = 200 }
+        end })
     R("thera", "Turn in for the Brooch of the Wardens", { t = 96266 })
     S(530, "Hyjal Summit", "20 players, no attunement, weekly lockout. Flasks made from the raid's own recipes work here and in "
         .. "the Barrow Deeps.")
