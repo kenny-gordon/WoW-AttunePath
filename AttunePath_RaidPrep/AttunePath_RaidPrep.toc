@@ -1,0 +1,22 @@
+## Interface: 16001
+## Title: AttunePath: Raid prep
+## Notes: Arcanums, raid reputations, and live checks for your enchants, consumables and resistances, by spec.
+## Author: Metalbullz
+## Version: 1.0.0-beta1
+## Category: Quests
+## IconTexture: Interface\Icons\INV_Potion_97
+## X-Credits: Recommendations from Wowhead's WoW: Forever class guides; quest data from QuestieDB (GPL-3.0)
+## X-License: GPL-3.0
+## Dependencies: AttunePath
+## LoadOnDemand: 1
+## X-AttunePath-Guide: raid
+## X-AttunePath-Title: Raid prep
+## X-AttunePath-Levels: 58-60
+## X-AttunePath-Shared: 1
+## X-AttunePath-Commands: shopping enchants consumables resist raids
+
+Names.lua
+Specs.lua
+Resist.lua
+Route.lua
+Guide.lua

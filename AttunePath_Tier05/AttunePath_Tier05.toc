@@ -1,0 +1,20 @@
+## Interface: 16001
+## Title: AttunePath: Tier 0.5 set
+## Notes: Upgrades the dungeon set. With shopping list, set pieces and Argent Dawn reputation.
+## Author: Metalbullz
+## Version: 1.0.0-beta1
+## X-License: GPL-3.0
+## Category: Quests
+## IconTexture: Interface\Icons\INV_Chest_Plate16
+## Dependencies: AttunePath
+## LoadOnDemand: 1
+## X-AttunePath-Guide: t05
+## X-AttunePath-Title: Tier 0.5 set
+## X-AttunePath-Levels: 55-60
+## X-AttunePath-Shared: 1
+## X-AttunePath-Commands: rep shopping gear
+
+Data.lua
+Route.lua
+Rep.lua
+Guide.lua

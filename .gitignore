@@ -1,0 +1,4 @@
+# Built from the addon folders
+release/*.zip
+# Old look, and other players' names are visible
+release/screenshots/

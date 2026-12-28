@@ -1,0 +1,65 @@
+# What to fill in on CurseForge
+
+**Project name:** AttunePath
+
+**Summary:** Step-by-step guides that track your quests, items and reputation, and point you to the next step.
+
+**License:** GNU General Public License version 3 (GPLv3)
+
+**File:** `AttunePath-1.0.0-beta1.zip`, release type **Beta**, game version **WoW: Forever (1.60.1)**
+
+**Changelog:** paste the 1.0.0-beta1 part of `AttunePath/CHANGELOG.md`
+
+**Logo:** `logo.png` (400 x 400)
+
+**Pictures:** the files in `screenshots`
+
+**Optional dependencies you can list:** Questie, Auctionator, TomTom, NeedRoll
+
+Paste everything under the line as the description.
+
+---
+
+AttunePath shows what to do next, ticks steps off as you do them, and sets a waypoint to the next one. It looks at the quests you have finished, your bags, your level and your reputation, so you can start halfway.
+
+**This is a beta.** It runs in the live game, but most routes have only been checked by simulation, not played from start to end. If a step is wrong or does not advance, please leave a comment with your class, faction, level and the step.
+
+## Guides
+
+- **Leveling 1-60:** a route for every race, built from the quests that give the best experience for the time they take. It picks up at your level.
+- **Onyxia attunement:** the full chain to the Drakefire Amulet, for both factions.
+- **Tier 0.5 set:** the dungeon set upgrades, with materials, gold and Argent Dawn reputation.
+- **Raid prep:** arcanums, which reputations you need and which you can skip, and a check of your enchants, consumables and resistances for your spec.
+- **Gold making:** the weekly quest, profession cooldowns, quests that pay gold, farms and what sells, with a gold goal.
+- **Seasonal events:** opens on the event that is on now, or helps you prepare for the next one.
+
+Onyxia, Tier 0.5 and Raid prep can run together as one route, so each dungeon trip counts for all of them.
+
+## Features
+
+- A small tracker with your current step, and a window with the whole route
+- A shopping list that adds up what your guides need, counting your bags and bank
+- Every guide is a separate addon that only loads when you use it, and you can turn off the ones you do not want
+- Key bindings, tracker and window size, and an option to hide the tracker in combat
+
+## Commands
+
+- `/ap` opens the guide
+- `/ap guides` lists the guides
+- `/ap options` opens the settings
+
+## Works with
+
+No other addon is needed. If you have them, AttunePath uses Questie (quest spots on the map), Auctionator (your own prices), NeedRoll (where items come from) and TomTom (waypoints).
+
+## Good to know
+
+- English only for now.
+- Gold per hour and prices are players' reports from December 2026. They differ per realm.
+- Lunar Festival steps come from Classic and may differ in this version of the game. Some later events only have dates.
+
+## Credits
+
+Quest data comes from [QuestieDB](https://github.com/Questie/QuestieDB) by the Questie team and contributors. Flight data used to calculate the leveling route comes from FarstriderLibData by Savi and Deathwing. Enchant, consumable and resistance gear choices follow Wowhead's guides. The full list is in `CREDITS.md`.
+
+AttunePath is free software under GPL-3.0. It is not affiliated with Blizzard Entertainment, Questie or Wowhead.

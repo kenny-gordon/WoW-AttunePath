@@ -1,0 +1,11 @@
+<Bindings>
+    <Binding name="ATTUNEPATH_WINDOW" header="ATTUNEPATH" category="ADDONS">
+        AttunePath_OnKey("window")
+    </Binding>
+    <Binding name="ATTUNEPATH_TRACKER" category="ADDONS">
+        AttunePath_OnKey("tracker")
+    </Binding>
+    <Binding name="ATTUNEPATH_WAYPOINT" category="ADDONS">
+        AttunePath_OnKey("waypoint")
+    </Binding>
+</Bindings>

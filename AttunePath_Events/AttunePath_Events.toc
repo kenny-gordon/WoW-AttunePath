@@ -1,0 +1,20 @@
+## Interface: 16001
+## Title: AttunePath: Seasonal events
+## Notes: Feast of Winter Veil, Darkmoon Faire, Lunar Festival and the fishing contest, plus a calendar. Shows the event that is on now.
+## Author: Metalbullz
+## Version: 1.0.0-beta1
+## Category: Quests
+## IconTexture: Interface\Icons\INV_Holiday_Christmas_Present_01
+## X-Credits: Quest data from QuestieDB (GPL-3.0). Dates and tips from AlmostGaming, Zockify and Warcraft Tavern
+## X-License: GPL-3.0
+## Dependencies: AttunePath
+## LoadOnDemand: 1
+## X-AttunePath-Guide: events
+## X-AttunePath-Title: Seasonal events
+## X-AttunePath-Levels: 1-60
+## X-AttunePath-Commands: calendar tickets
+
+Elders.lua
+Calendar.lua
+Route.lua
+Guide.lua
