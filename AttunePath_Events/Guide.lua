@@ -120,6 +120,22 @@ ns.RegisterGuide({
         local function id(q) return type(q) == "table" and q[1] or q or 0 end
         return table.concat({ "events", math.floor(current.from), step.key or 0, id(step.a), id(step.t), id(step.o), step.i and step.i[1] or 0 }, ":")
     end,
+    goals = { { id = "event", label = "Event", get = function() return ns.db.event and ns.db.event.id or "auto" end, options = function()
+        local list, seen = { { "auto", "Whatever is on now, or comes next" } }, {}
+        for _, one in ipairs(upcoming) do
+            if one.event.guide and not seen[one.event.id] then
+                seen[one.event.id] = true
+                list[#list + 1] = { one.event.id, one.event.name, one.on and "on now" or span(one) }
+            end
+        end
+        return list
+    end, set = function(id)
+        ns.db.event = nil
+        for i = #upcoming, 1, -1 do
+            if upcoming[i].event.id == id then ns.db.event = { id = id, to = upcoming[i].to } end
+        end
+        rebuild()
+    end } },
     hidden = function(step) return step.hide ~= nil and step.hide() end,
     tracker = function(list)
         local function row(text) list:Add(text, 0, { tip = "Click for the calendar", click = function() ns.ShowTab("calendar") end }) end

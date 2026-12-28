@@ -3,6 +3,7 @@ local _, ns = ...
 setmetatable(ns, { __index = AttunePath }) -- the core's helpers (ns.QuestDone, ns.Refresh, ...)
 
 local MAX = 60
+local function target() return ns.Goal("level", "level", MAX) end
 local RACE = { Alliance = 1, Horde = 2 } -- fallback when a race has no route of its own
 local quests, planned                    -- quest table; quest id -> true when the route has it
 local level, dropped = 1, {}             -- both refreshed at the start of every evaluation
@@ -166,7 +167,7 @@ function isDropped(id)
     if ns.db.skip[id] then result = true
     elseif quest then
         local over = level - quest[2]
-        result = level >= MAX or over > 9 or (quest.stop and level > quest.stop.to + 2 and over > 4)
+        result = level >= target() or over > 9 or (quest.stop and level > quest.stop.to + 2 and over > 4)
             or (quest[8] and not any(quest[8], open))
             or (quest[9] and any(quest[9], function(one) return not open(one) end))
             or (quest[10] and any(quest[10], function(one) return ns.QuestDone(one) or ns.QuestOn(one) end))
@@ -176,7 +177,8 @@ function isDropped(id)
     return result
 end
 
-local function hidden(step)
+local function hidden(step, stop)
+    if stop.from >= target() and not stop.extra and not (step.quest and ns.QuestOn(step.quest)) then return true end
     if step.lvl or ns.db.skip[step.key] then return false end
     return isDropped(step.quest)
 end
@@ -345,7 +347,14 @@ ns.RegisterGuide({
         return ("|cffffc83dLevel %d%s|r"):format(level, current and (", stop %d of %d"):format(current.number, state.main) or "")
     end,
     tracker = tracker,
-    finished = "Level 60. Grats! Type /ap together for Onyxia, Tier 0.5 and Raid prep in one route.",
+    finished = function()
+        if target() < MAX then return ("Level %d reached. Pick a higher goal in the Overview to go on."):format(target()) end
+        return "Level 60. Grats! Type /ap together for Onyxia, Tier 0.5 and Raid prep in one route."
+    end,
+    goals = { { id = "level", label = "Goal", default = MAX, options = {
+        { 20, "Level 20" }, { 30, "Level 30" }, { 40, "Level 40", "riding, and heavier armor for some classes" }, { 50, "Level 50" },
+        { MAX, "Level 60", "the whole route" },
+    } } },
     tabs = {
         { id = "dungeons", label = "Dungeons", draw = drawDungeons },
         { id = "tips", label = "Speed tips", draw = drawTips },

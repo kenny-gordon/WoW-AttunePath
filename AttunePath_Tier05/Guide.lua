@@ -2,20 +2,24 @@
 local _, ns = ...
 local TICK, OPEN = ns.TICK, ns.OPEN
 
+local STAGE = { [8921] = 2, [8947] = 3, [8950] = 3, [8994] = 4 } -- the stage each hand-in belongs to
+local function stage() return ns.Goal("t05", "stage", 4) end
 local function needs()
     local list = {}
     for _, m in ipairs(ns.materials) do
-        list[#list + 1] = { m[1], m[2], "Tier 0.5 " .. m[5]:gsub("^S", "s"), ns.QuestDone(m[4]), name = m[3] }
+        if STAGE[m[4]] <= stage() then list[#list + 1] = { m[1], m[2], "Tier 0.5 " .. m[5]:gsub("^S", "s"), ns.QuestDone(m[4]), name = m[3] } end
     end
     return list
 end
 local function gold()
-    return {
+    local list, all = {}, {
         { 20, "with the bracers", ns.QuestDone(ns.classQuests[ns.faction][ns.class][1]) },
         { 40, "to Mux with the Distiller materials", ns.QuestDone(8921) },
         { 40, "for the Fel Elemental Rod", ns.QuestDone(8928) or ns.Count(21939, true) > 0 },
         { 120, "for the Hallowed Brazier", ns.QuestDone(8961) or ns.Count(22014, true) > 0 },
     }
+    for i, want in ipairs({ 1, 2, 2, 4 }) do if want <= stage() then list[#list + 1] = all[i] end end
+    return list
 end
 local function also()
     return {
@@ -142,6 +146,26 @@ ns.RegisterGuide({
         { id = "t05", label = "T0.5", name = "Tier 0.5", color = "ff5cb8ff" },
     },
     build = ns.BuildRoute,
+    hidden = function(step) return step.stage > stage() end,
+    goals = { { id = "stage", label = "Goal", default = 4, options = {
+        { 1, "Bracers", "stage 1, solo" }, { 2, "Belt and gloves", "stage 2" }, { 3, "Boots, legs and shoulders", "stage 3, dungeon groups" },
+        { 4, "The full set", "stage 4, needs Honored with the Argent Dawn" },
+    } } },
+    finished = function()
+        if stage() < 4 then return "Stage " .. stage() .. " is done. Pick a further goal in the Overview to go on." end
+        return "Tier 0.5 complete. Grats!"
+    end,
+    overview = function(list)
+        local have, want = 0, 0
+        for _, g in ipairs(ns.tier0[ns.class]) do
+            if g[4] <= stage() then
+                want = want + 1
+                if ns.Count(g[2], true) > 0 or ns.QuestDone(ns.classQuests[ns.faction][ns.class][g[4]]) then have = have + 1 end
+            end
+        end
+        list:Add(("Tier 0 pieces: |cffffd100%d of %d|r"):format(have, want), 8, { tip = "Click: where each piece drops",
+            click = function() ns.ShowTab("gear") end }, "GameFontHighlight")
+    end,
     enter = function()
         ns.repPlan = ns.BuildRepPlan(ns.faction)
         for _, m in ipairs(ns.materials) do C_Item.RequestLoadItemDataByID(m[1]) end

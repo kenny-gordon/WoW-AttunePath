@@ -172,7 +172,10 @@ local function together()
         if one then
             members[#members + 1], routes[#routes + 1] = one, route
             for _, c in ipairs(one.chains) do guide.chains[#guide.chains + 1] = c end
-            for _, t in ipairs(one.tabs or {}) do guide.tabs[#guide.tabs + 1] = t end
+            for _, t in ipairs(one.tabs or {}) do
+                t.group = one.short or one.title
+                guide.tabs[#guide.tabs + 1] = t
+            end
         end
     end
     if #members == 0 then return nil end
@@ -191,6 +194,7 @@ function ns.Activate(id)
         ns.db.off[id] = nil
         guide, route = load(pack)
         members = { guide }
+        for _, t in ipairs(guide and guide.tabs or {}) do t.group = "Reference" end
     end
     if not guide then return false end
     ns.guide, ns.route, ns.members, ns.open, ns.state = guide, route, members, {}, nil
@@ -317,7 +321,7 @@ end
 -- Stops marked `extra` are optional as a whole: they go after the main ones.
 function ns.Evaluate()
     local guide = ns.guide
-    local state = { stops = {}, done = {}, total = {}, nearby = {} }
+    local state = { stops = {}, done = {}, total = {}, nearby = {}, blocked = {} }
     local clear = {} -- every earlier step of the chain is done
     for _, chain in ipairs(guide.chains) do state.done[chain.id], state.total[chain.id], clear[chain.id] = 0, 0, true end
     for _, one in ipairs(ns.members) do if one.begin then one.begin() end end
@@ -346,6 +350,7 @@ function ns.Evaluate()
                     row.wearing = wearing(step)
                 end
                 if missing and not step.opt then state.held = state.held or row end
+                if not step.opt and not done and (missing or wait) then state.blocked[#state.blocked + 1] = row end
                 view.steps[#view.steps + 1] = row
                 if not step.opt then state.total[c] = state.total[c] + 1 end
                 if done then
@@ -579,6 +584,7 @@ events:SetScript("OnEvent", function(_, event, arg)
         ns.db = AttunePathDB
         ns.db.skip = ns.db.skip or {}
         ns.db.off = ns.db.off or {}
+        ns.db.goals = ns.db.goals or {}
         -- Before 2.1, Onyxia and Tier 0.5 were one guide ("attune") with a filter.
         local filter = ns.db.chains or (ns.db.filter and ns.db.filter.attune)
         if ns.db.guide == "attune" or ns.db.chains then

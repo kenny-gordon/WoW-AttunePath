@@ -13,7 +13,7 @@ local marks = { [TICK] = "done", [OPEN] = "open", [NOW] = "now", ["- "] = "dot" 
 local hud, window, tab
 local currentY = 0 -- where the current stop sits in the Route page
 local optionalY = 0 -- and where its optional part starts
-tab = "route"
+tab = "overview"
 
 -- Drawing ----------------------------------------------------------------------------------------------
 
@@ -267,7 +267,7 @@ local function newList(parent, width, sections)
     return list
 end
 
-local function names(list)
+function ns.Names(list)
     local texts = {}
     for i, one in ipairs(list) do texts[i] = type(one) == "table" and one[1] or one end
     return table.concat(texts, ", ")
@@ -281,7 +281,7 @@ local function stepText(row, plain)
         return TICK .. "|cff7f7f7f" .. step.text .. (ns.IsSkipped(step) and " (ticked by you)" or "") .. "|r"
     end
     if step.opt and not step.later and not plain then text = text .. " |cff8fb4d8(optional)|r" end
-    local function warn(label, list) if list then text = text .. " |cffff9040(" .. label .. names(list) .. ")|r" end end
+    local function warn(label, list) if list then text = text .. " |cffff9040(" .. label .. ns.Names(list) .. ")|r" end end
     warn("missing: ", row.missing)
     warn("bring for this stop: ", row.bring)
     warn("take off first: ", row.wearing)
@@ -302,6 +302,11 @@ local function stepData(row)
             else ns.SetWaypoint(row.step, true) end
         end,
     }
+end
+
+-- For the Overview page: one step as the route shows it.
+function ns.AddStep(list, row, indent)
+    list:Add(stepText(row), indent, stepData(row), "GameFontHighlight", ns.state.current == row and { now = true } or nil)
 end
 
 -- Tracker ----------------------------------------------------------------------------------------------
@@ -397,7 +402,7 @@ local function drawHUD(state)
     list:Begin()
     if not state.current then
         hud.size:Hide()
-        list:Add(ns.guide.finished or "Route complete. Grats! You can hide this in Options.", 0,
+        list:Add(ns.Finished(ns.guide) or "Route complete. Grats! You can hide this in Options.", 0,
             { tip = "Click for the list of guides", click = function() ns.ShowTab("guides") end }, "GameFontNormal")
         local left = 0
         for _, view in ipairs(state.stops) do
@@ -455,7 +460,7 @@ local function drawHUD(state)
         if state.held and state.held.view ~= view then
             list.y = list.y + 5
             list:Add("Held back: " .. state.held.view.stop.title, 0, nil, "GameFontNormalSmall")
-            list:Add("|cffff9040Missing: " .. names(state.held.missing) .. "|r", 6, { tip = state.held.view.stop.title .. "\n" .. state.held.step.text
+            list:Add("|cffff9040Missing: " .. ns.Names(state.held.missing) .. "|r", 6, { tip = state.held.view.stop.title .. "\n" .. state.held.step.text
                 .. "\n|cff9d9d9dClick: see it in the route|r", click = function()
                     ns.open[state.held.view.stop] = true
                     ns.ShowTab("route")
@@ -482,7 +487,7 @@ local function drawRoute(list, state)
             { tip = "You can skip all of them.", click = function() ns.ScrollTo(optionalY) end })
         list.y = list.y + 4
     end
-    if not state.current then list:Add(ns.guide.finished or "Route complete. Grats!", 0, nil, "GameFontNormal") end
+    if not state.current then list:Add(ns.Finished(ns.guide) or "Route complete. Grats!", 0, nil, "GameFontNormal") end
     -- With optional stops there are two headed parts: what you need, then what you can skip.
     local headed, mainDone = nil, 0
     for _, view in ipairs(state.stops) do if not view.extra and view.left == 0 then mainDone = mainDone + 1 end end
@@ -585,7 +590,13 @@ local function buildWindow()
     side:SetPoint("BOTTOMLEFT", 1, 1)
     side:SetWidth(NAV)
     window.tabs = {}
-    for i = 1, 14 do window.tabs[i] = button(window, NAV, 26, function(self) ns.ShowTab(self.id) end, true) end
+    window.heads = {}
+    for i = 1, 6 do
+        local head = window:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+        head:SetTextColor(0.5, 0.5, 0.56)
+        window.heads[i] = head
+    end
+    for i = 1, 18 do window.tabs[i] = button(window, NAV, 26, function(self) ns.ShowTab(self.id) end, true) end
 
     window.scroll = CreateFrame("ScrollFrame", nil, window)
     window.scroll:SetPoint("TOPLEFT", NAV + 16, -HEAD - 12)
@@ -791,16 +802,30 @@ end
 local function drawWindow(state)
     if not window:IsShown() then return end
     local guide = ns.guide
-    local tabs = { { id = "route", label = "Route" } }
+    local tabs = { { id = "overview", label = "Overview", draw = ns.DrawOverview }, { id = "route", label = "Route" } }
     for _, t in ipairs(guide and ns.tabs or {}) do tabs[#tabs + 1] = t end
     tabs[#tabs + 1] = { id = "guides", label = "Guides", draw = drawGuides }
     tabs[#tabs + 1] = { id = "options", label = "Options", draw = drawOptions }
     local shown
     for _, t in ipairs(tabs) do if t.id == tab then shown = t end end
-    if not shown then shown, tab = tabs[1], "route" end
-    if not guide and tab == "route" then shown, tab = tabs[#tabs - 1], "guides" end
+    if not shown then shown, tab = tabs[1], "overview" end
+    if not guide and (tab == "route" or tab == "overview") then shown, tab = tabs[#tabs - 1], "guides" end
+    local y, heads, group = HEAD + 8, 0, nil
+    for _, head in ipairs(window.heads) do head:Hide() end
     for i, b in ipairs(window.tabs) do
         local t = tabs[i]
+        -- Pages of one kind sit together under a small heading.
+        if t and t.group and t.group ~= group then
+            heads, group = heads + 1, t.group
+            local head = window.heads[heads]
+            if head then
+                head:ClearAllPoints()
+                head:SetPoint("TOPLEFT", 16, -y - 10)
+                head:SetText(group)
+                head:Show()
+                y = y + 26
+            end
+        end
         b:SetShown(t ~= nil)
         if t then
             b.id = t.id
@@ -809,7 +834,10 @@ local function drawWindow(state)
             b:ClearAllPoints()
             -- Guides and Options stay at the bottom.
             if i > #tabs - 2 then b:SetPoint("BOTTOMLEFT", 1, 8 + (#tabs - i) * 27)
-            else b:SetPoint("TOPLEFT", 1, -HEAD - 8 - (i - 1) * 27) end
+            else
+                b:SetPoint("TOPLEFT", 1, -y)
+                y = y + 27
+            end
         end
     end
     window.title:SetText(guide and guide.title or "AttunePath")

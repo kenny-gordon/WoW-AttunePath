@@ -12,6 +12,7 @@ function ns.BuildRoute(faction, class)
     local home = horde and "mokvar" or "deliana"
     local boss = horde and "Mokvar" or "Deliana"
     local stops, stop = {}, nil
+    local stage = 1 -- which set pieces the steps lead to: 1 bracers, 2 belt and gloves, 3 boots, legs, shoulders, 4 the rest
     -- What the hand-ins take: Tier 0 pieces of a stage, or the materials of a quest.
     local function pieces(stage)
         local list = {}
@@ -30,6 +31,7 @@ function ns.BuildRoute(faction, class)
     end
     local function T(at, text, s)
         s.c, s.at, s.text = "t05", at, text
+        s.stage = s.stage or (s.opt and 4) or stage -- the optional ones are for the Brazier
         stop.steps[#stop.steps + 1] = s
     end
 
@@ -79,7 +81,7 @@ function ns.BuildRoute(faction, class)
         S(order, "Dire Maul: all in one visit", "Order: East (key), North (ogres, library), West (ghosts), library again. "
             .. "Bring 4 Dark Rune and 8 Large Brilliant Shard.")
         T("diremaul", "East: chase Pusillin for the Crescent Key (skip if someone in the group can open the doors)",
-            { i = { 18249, 1 }, q = 8950, par = true, opt = true })
+            { i = { 18249, 1 }, q = 8950, par = true, opt = true, stage = 3 })
         T("diremaul", "Library: turn in to Falrin Treeshaper, accept Falrin's Vendetta", { t = 8948, a = 8949,
             bring = { items = mats(8950) } })
         T("diremaul", "North: 25 Ogre Warbeads (Blackrock Spire ogres drop them too)", { o = 8949 })
@@ -107,6 +109,7 @@ function ns.BuildRoute(faction, class)
         S(30, "Orgrimmar: bracers")
         T(home, "Hand in bracers, 15 samples and 20g. Tier 0.5 bracers! Accept A Supernatural Device",
             { t = brac, a = 8923, need = { items = pieces(1), gold = 20 } })
+        stage = 2
         S(40, "Gadgetzan: Mux")
         T("mux", "Turn in the Sealed Venom Container, accept The Ectoplasmic Distiller", { t = 8923, a = 8921 })
         S(60, "Burning Steppes: Volcanic Ash", "Lower Blackrock Spire next door drops several Tier 0 pieces: check the "
@@ -133,6 +136,7 @@ function ns.BuildRoute(faction, class)
         T(home, "Turn in the Ghost Revealer quest (keep the item), accept Just Compensation", { t = 8978, a = belt })
         T(home, "Hand in belt and gloves for Tier 0.5, accept In Search of Anthion", { t = belt, a = 8930,
             need = { items = pieces(2) } })
+        stage = 3
         stratholme(250)
         diremaul(270)
         challenge(290)
@@ -149,6 +153,7 @@ function ns.BuildRoute(faction, class)
         S(70, "Ironforge: bracers")
         T(home, "Hand in bracers, 15 samples and 20g. Tier 0.5 bracers! Accept A Supernatural Device",
             { t = brac, a = 8922, need = { items = pieces(1), gold = 20 } })
+        stage = 2
         S(80, "Gadgetzan: Mux")
         T("mux", "Turn in the Sealed Blood Container, accept The Ectoplasmic Distiller", { t = 8922, a = 8921 })
         S(90, "Burning Steppes: Volcanic Ash")
@@ -175,6 +180,7 @@ function ns.BuildRoute(faction, class)
         T(home, "Turn in the Ghost Revealer quest (keep the item), accept Just Compensation", { t = 8977, a = belt })
         T(home, "Hand in belt and gloves for Tier 0.5, accept In Search of Anthion", { t = belt, a = 8929,
             need = { items = pieces(2) } })
+        stage = 3
         stratholme(200)
         diremaul(210)
         challenge(220)
@@ -186,6 +192,7 @@ function ns.BuildRoute(faction, class)
 
     -- Stage 4 --------------------------------------------------------------------------------------
     local r1, r2 = ns.relics[ns.classRelics[class][1]], ns.relics[ns.classRelics[class][2]]
+    stage = 4
     S(330, "Blackrock Mountain: Bodley")
     T("bodley", "Use the Ghost Revealer outside Blackrock Spire. Turn in, accept Three Kings of Flame",
         { t = horde and { 8960, 9032 } or 8960, a = 8961 })

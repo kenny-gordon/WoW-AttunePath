@@ -80,13 +80,13 @@ function ns.BuildRoute(faction)
     local spec = ns.Spec()
     local plan = ns.ArcanumPlan(spec)
     ns.plan = plan
-    local stops, stop = {}, nil
+    local stops, stop, raid = {}, nil, nil -- raid: the steps from here on are only for this one
     local function S(order, title, tip, shared)
-        stop = { order = order, title = title, tip = tip, shared = shared, steps = {} }
+        stop = { order = order, title = title, tip = tip, shared = shared, steps = {}, raid = raid }
         stops[#stops + 1] = stop
     end
     local function R(at, text, s)
-        s.c, s.at, s.text, s.late = "raid", at, text, 3
+        s.c, s.at, s.text, s.late, s.raid = "raid", at, text, 3, raid
         stop.steps[#stop.steps + 1] = s
     end
     -- "Carry this many", counted down by arcanums made or already worn.
@@ -175,6 +175,7 @@ function ns.BuildRoute(faction)
 
     -- Mount Hyjal ---------------------------------------------------------------------------------------
     local h = horde and 112 or 132 -- straight after Winterspring
+    raid = "hyjal"
     S(h, "Mount Hyjal: The Dying God", "Learn the flight path on the way: Fayran Elthas, 68.6, 44.1. This chain can be done "
         .. "alone and gives the first Guardians of Hyjal reputation.")
     R("velician", "Accept The Dying God from Velician", { a = 96321, par = true })
@@ -216,6 +217,7 @@ function ns.BuildRoute(faction)
     R("ketharas", "Turn in Work Well Done to Ketharas", { t = 93848 })
 
     -- Before you go in ----------------------------------------------------------------------------------
+    raid = nil
     S(500, "Ready to raid?", "These follow your gear and bags, so they open again when something runs out.")
     local function check(id, text, tab, count)
         R(nil, text, { key = "check:" .. id, tab = tab, notNearby = true,
@@ -226,12 +228,14 @@ function ns.BuildRoute(faction)
         function() return ns.EnchantCount(true) end)
     check("consumables", "Consumables for " .. spec.name .. " in your bags", "consumables", ns.ConsumableCount)
 
+    raid = "onyxia"
     S(510, "Onyxia's Lair", "40 players, weekly lockout. She breathes fire: this is the one raid where Blizzard itself tells you "
         .. "to bring fire resistance.")
     R("onyxia", "Drakefire Amulet in your bags. No amulet, no entry (see the Onyxia attunement guide)", { key = "raid:amulet",
         info = 16309, done = function() return ns.Count(16309) > 0 end })
     R("onyxia", "Greater Fire Protection Potion", { key = "raid:firepot", info = 13457, opt = true,
         done = function() return ns.Count(13457) > 0 end })
+    raid = "barrow"
     S(520, "The Barrow Deeps", "10 players, no attunement, weekly lockout. Five bosses are open to everyone, the rest need "
         .. "the Brooch of the Wardens.")
     local function rep(faction, name, at, text)
@@ -249,6 +253,7 @@ function ns.BuildRoute(faction)
             return { rep = { ns.WATCHERS, 9000, "Honored with The Watchers" }, gold = 200 }
         end })
     R("thera", "Turn in for the Brooch of the Wardens", { t = 96266 })
+    raid = "hyjal"
     S(530, "Hyjal Summit", "20 players, no attunement, weekly lockout. Flasks made from the raid's own recipes work here and in "
         .. "the Barrow Deeps.")
     rep(ns.HYJAL, "Guardians", "summit", "Clear trash to Friendly with the Guardians of Hyjal before you kill bosses")

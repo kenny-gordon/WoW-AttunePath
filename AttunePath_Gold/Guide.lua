@@ -16,12 +16,15 @@ local GOALS = { 100, 1000, 2000, 5000 }
 local function goal() return ns.db.goal or (UnitLevel("player") < 50 and 100 or 1000) end
 local function reached() return money ~= nil and money >= goal() * 10000 end
 local function have() return math.floor((money or 0) / 10000) end
+local function setGoal(gold)
+    ns.db.goal = gold
+    ns.UpdateUI()
+    ns.Refresh()
+end
 local function cycleGoal()
     local pick = GOALS[1]
     for i, g in ipairs(GOALS) do if g == goal() then pick = GOALS[i + 1] or GOALS[1] end end
-    ns.db.goal = pick
-    ns.UpdateUI()
-    ns.Refresh()
+    setGoal(pick)
 end
 
 -- Cooldowns: remembered from your own casts, because the game only tells while the profession window is open. ----
@@ -318,6 +321,8 @@ ns.RegisterGuide({
         countQuests()
     end,
     hidden = function(step) return step.hide ~= nil and step.hide() end,
+    goals = { { id = "gold", label = "Goal", options = { { 100, "100 gold", "riding at level 40" }, { 1000, "1,000 gold", "epic riding" },
+        { 2000, "2,000 gold" }, { 5000, "5,000 gold" } }, get = goal, set = setGoal } },
     tracker = tracker,
     progress = function() return GOLD .. have() .. " of " .. goal() .. " gold|r" end,
     tooltip = function(id)
@@ -331,7 +336,7 @@ ns.RegisterGuide({
         { id = "quests", label = "Quests", draw = drawQuests },
         { id = "cooldowns", label = "Cooldowns", draw = drawCooldowns },
         { id = "selling", label = "Selling", draw = drawSelling },
-        { id = "golddungeons", label = "Dungeons", draw = drawDungeons },
+        { id = "golddungeons", label = "Dungeon gold", draw = drawDungeons },
     },
-    finished = "Goal reached! Pick a new one in the Farms tab.",
+    finished = "Goal reached! Pick a new one in the Overview.",
 })

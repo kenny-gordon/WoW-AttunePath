@@ -60,6 +60,8 @@ function ns.ConsumableCount()
     return have, all
 end
 
+local function raid() return ns.Goal("raid", "raid", "all") end
+local function brooch() return raid() == "all" or raid() == "barrow" end
 local function rebuild() ns.Activate(ns.guide.id) end
 local function drawSpec(list)
     list:Add("Spec: " .. GOLD .. ns.spec.name .. "|r" .. (ns.spec.guessed and GREY .. "  " .. (ns.spec.unknown and "(pick yours)" or "(from your talents)") .. "|r" or ""), 0, nil,
@@ -298,7 +300,7 @@ local function needs()
         add(one.arcanum.libram, 1)
         for _, m in ipairs(one.arcanum.mats) do add(m[1], m[2]) end
     end
-    for _, m in ipairs({ { 12360, 2 }, { 16203, 1 }, { 277153, 1 } }) do
+    for _, m in ipairs(brooch() and { { 12360, 2 }, { 16203, 1 }, { 277153, 1 } } or {}) do
         list[#list + 1] = { m[1], m[2], "Brooch of the Wardens", ns.QuestDone(96266), name = ns.itemNames[m[1]] }
     end
     return list
@@ -311,7 +313,7 @@ local function gold()
             list[#list + 1] = { one.arcanum.gold * math.max(1, made), "for " .. one.name .. ", optional", made == 0, opt = true }
         end
     end
-    list[#list + 1] = { 200, "for the Intricate Filigree (Brooch of the Wardens)", ns.QuestDone(96266) or ns.Count(277153, true) > 0 }
+    if brooch() then list[#list + 1] = { 200, "for the Intricate Filigree (Brooch of the Wardens)", ns.QuestDone(96266) or ns.Count(277153, true) > 0 } end
     return list
 end
 
@@ -345,7 +347,32 @@ ns.RegisterGuide({
         if event == "PLAYER_ENTERING_WORLD" and RequestRaidInfo then RequestRaidInfo() end
         if event == "PLAYER_ENTERING_WORLD" and ns.spec.guessed and ns.Spec().id ~= ns.spec.id then rebuild() end
     end,
-    hidden = function(step) return step.hide ~= nil and step.hide() end,
+    hidden = function(step)
+        if step.raid and raid() ~= "all" and step.raid ~= raid() then return true end
+        return step.hide ~= nil and step.hide()
+    end,
+    goals = {
+        { id = "raid", label = "Goal", default = "all", options = {
+            { "all", "Every raid" }, { "onyxia", "Onyxia's Lair", "40 players" }, { "barrow", "The Barrow Deeps", "10 players" },
+            { "hyjal", "Hyjal Summit", "20 players" },
+        } },
+        { id = "spec", label = "Spec", options = function()
+            local list = {}
+            for _, s in ipairs(ns.specs[ns.class]) do list[#list + 1] = { s[1], s[2] } end
+            return list
+        end, get = function() return ns.spec.id end, set = function(id)
+            ns.db.spec = id
+            rebuild()
+        end },
+    },
+    overview = function(list)
+        local function line(text, tab, have, all)
+            list:Add((have >= all and TICK or OPEN) .. ("%s: |cffffd100%d of %d|r"):format(text, have, all), 8,
+                { tip = "Click: open the list", click = function() ns.ShowTab(tab) end }, "GameFontHighlight")
+        end
+        line("Enchanted pieces", "enchants", ns.EnchantCount())
+        line("Consumables in your bags", "consumables", ns.ConsumableCount())
+    end,
     canAccept = ns.CanAccept,
     info = function(step) return step.info and ns.NameOf(step.info) or nil end,
     needs = needs,
