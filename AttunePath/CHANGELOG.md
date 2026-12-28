@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.0.0-beta2
+
+The new pages and the Reputation routes have been checked by simulation. Restart the game after updating.
 
 - New guide: Reputation. Pick Argent Dawn, The Watchers, Guardians of Hyjal, Timbermaw Hold or Thorium Brotherhood and a
   standing. It works out which quests are worth doing and what fills the gap, or picks the faction your other guides need.

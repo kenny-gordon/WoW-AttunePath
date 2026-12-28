@@ -129,7 +129,7 @@ local function trackRun()
 end
 local function lastRun()
     local last = ns.db.lastRun
-    return last and last.faction == active and last or nil
+    return last and (last.faction or ARGENT) == active and last or nil -- beta1 only measured the Argent Dawn
 end
 
 -- "about 3 more runs like your last one" or "about 46 hand-ins"
