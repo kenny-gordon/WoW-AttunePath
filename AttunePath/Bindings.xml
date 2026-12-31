@@ -8,4 +8,6 @@
     <Binding name="ATTUNEPATH_WAYPOINT" category="ADDONS">
         AttunePath_OnKey("waypoint")
     </Binding>
+    <Binding name="CLICK AttunePathItem1:LeftButton" category="ADDONS" />
+    <Binding name="CLICK AttunePathItem2:LeftButton" category="ADDONS" />
 </Bindings>

@@ -34,7 +34,7 @@ function ns.Standing(faction)
         if rep >= s[1] then return s[2] .. (above and (", %s to %s"):format(ns.Thousands(above[1] - rep), above[2]) or "") end
         above = s
     end
-    return ("Below Neutral, %s to go"):format(ns.Thousands(-rep))
+    return ("Below Neutral by %s"):format(ns.Thousands(-rep))
 end
 ns.names = {} -- item names the guides bring along, used until the game has loaded its own
 function ns.Print(text) print("|cffffc83dAttunePath|r: " .. text) end
@@ -761,6 +761,8 @@ function AttunePath_OnCompartmentLeave() GameTooltip:Hide() end
 -- Bindings.xml: listed under AddOns in the game's Key Bindings, without a key until you set one.
 BINDING_HEADER_ATTUNEPATH = "AttunePath"
 BINDING_NAME_ATTUNEPATH_WINDOW = "Open or close the guide"
+_G["BINDING_NAME_CLICK AttunePathItem1:LeftButton"] = "Use the first quest item"
+_G["BINDING_NAME_CLICK AttunePathItem2:LeftButton"] = "Use the second quest item"
 BINDING_NAME_ATTUNEPATH_TRACKER = "Show or hide the tracker"
 BINDING_NAME_ATTUNEPATH_WAYPOINT = "Waypoint to the current step"
 function AttunePath_OnKey(what)

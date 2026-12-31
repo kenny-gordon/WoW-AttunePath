@@ -69,7 +69,7 @@ function ns.BuildRoute(faction, class)
             .. "Rep: wear the Commission, and clear the Living side first if you can, so the Baron also counts for "
             .. "Above and Beyond.")
         T("anthion", "Use the Ghost Revealer at the main gate. Turn in to Anthion, accept Dead Man's Plea",
-            { t = horde and 8930 or 8929, a = 8945, bring = { items = mats(8947) } })
+            { t = horde and 8930 or 8929, a = 8945, use = 22115, bring = { items = mats(8947) } })
         T("anthion", "Undead side: kill Baron Rivendare within 45 minutes of opening the gate", { o = 8945 })
         T("anthion", "Talk to Ysida in the Baron's room before you leave: turn in, accept Proof of Life",
             { t = 8945, a = 8946 })
@@ -191,11 +191,12 @@ function ns.BuildRoute(faction, class)
     end
 
     -- Stage 4 --------------------------------------------------------------------------------------
+    local BRAZIERS = { 22049, 22050, 22051, 22052 }
     local r1, r2 = ns.relics[ns.classRelics[class][1]], ns.relics[ns.classRelics[class][2]]
     stage = 4
     S(330, "Blackrock Mountain: Bodley")
     T("bodley", "Use the Ghost Revealer outside Blackrock Spire. Turn in, accept Three Kings of Flame",
-        { t = horde and { 8960, 9032 } or 8960, a = 8961 })
+        { t = horde and { 8960, 9032 } or 8960, a = 8961, use = 22115 })
     S(340, "Three Kings of Flame", "All three bosses are around Blackrock Mountain, so do them in one evening.")
     T("asharell", "Kill Executor Asharell with a full group: Ash of Asharell", { i = { 279415, 1 }, q = 8961 })
     T("brm", "Blackrock Depths: Lord Incendius drops the Incendicite", { i = { 21987, 1 }, q = 8961 })
@@ -207,7 +208,7 @@ function ns.BuildRoute(faction, class)
     T(r1.place, r1.relic .. " from " .. r1.source, { i = { r1.item, 1 }, q = r1.first })
     T("bodley", "Turn in to Bodley, accept The Left Piece", { t = r1.first, a = r1.left })
     S(370, "Summon " .. r1.boss)
-    T(r1.bossPlace, "Use the Brazier of Beckoning in " .. r1.room .. ". Kill, loot the Left Piece", { o = r1.left })
+    T(r1.bossPlace, "Use the Brazier of Beckoning in " .. r1.room .. ". Kill, loot the Left Piece", { o = r1.left, use = BRAZIERS })
     T("bodley", "Turn in to Bodley, accept I See Alcaz Island", { t = r1.left, a = 8970 })
     S(380, "Alcaz Island", "Elite naga: bring help. The baskets on the island can hold up to 3 each.")
     T("alcaz", "20 Bloodkelp from naga and baskets", { i = { 22094, 20 }, q = 8970 })
@@ -216,7 +217,7 @@ function ns.BuildRoute(faction, class)
     T(r2.place, r2.relic .. " from " .. r2.source, { i = { r2.item, 1 }, q = r2.second })
     T("bodley", "Turn in to Bodley, accept The Right Piece", { t = r2.second, a = r2.right })
     S(400, "Summon " .. r2.boss)
-    T(r2.bossPlace, "Use the Brazier of Beckoning in " .. r2.room .. ". Kill, loot the Right Piece", { o = r2.right })
+    T(r2.bossPlace, "Use the Brazier of Beckoning in " .. r2.room .. ". Kill, loot the Right Piece", { o = r2.right, use = BRAZIERS })
     T("bodley", "Turn in to Bodley, accept Final Preparations", { t = r2.right, a = 8994 })
     S(410, "Blackrock Spire: bracers")
     T("brm", "40 Blackrock Bracers from the orcs in LBRS and UBRS", { i = { 22138, 40 }, q = 8994 })
@@ -224,7 +225,7 @@ function ns.BuildRoute(faction, class)
         need = { items = mats(8994) } })
     S(420, "Upper Blackrock Spire: Lord Valthalak", "Drain his mana, spread ranged out, kill adds at once, and save big "
         .. "cooldowns for phase 2.")
-    T("brm", "Summon Valthalak in The Beast's room, kill him, then use the Amulet on his corpse", { o = 8995 })
+    T("brm", "Summon Valthalak in The Beast's room, kill him, then use the Amulet on his corpse", { o = 8995, use = { 22056, 22048 } })
     T("brm", "Turn in to his spirit before you leave, accept Return to Bodley", { t = 8995, a = 8996 })
     T("bodley", "Turn in to Bodley, accept Back to the Beginning", { t = 8996, a = horde and 8998 or 8997 })
     S(430, (horde and "Orgrimmar" or "Ironforge") .. ": TIER 0.5 COMPLETE")

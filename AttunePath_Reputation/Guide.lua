@@ -25,10 +25,8 @@ end
 -- Your pick, else what the other guides need. Next to them it stays out of the way when they need nothing.
 local function pick()
     local faction = ns.Goal("rep", "faction", "auto")
-    if faction ~= "auto" then
-        local best = ns.faction_by[faction].best
-        return faction, ns.Goal("rep", "to" .. faction, best), nil
-    end
+    local f = ns.faction_by[faction] -- none for "auto", and for one that only the other side has
+    if f then return faction, math.min(ns.Goal("rep", "to" .. faction, f.best), f.max or 42000), nil end
     local id, reason = wanted()
     if id then return id, HONORED, reason end
     if ns.wantedId == ns.TOGETHER then return nil end
@@ -45,20 +43,46 @@ local function questsLeft()
         for _, s in ipairs(stop.steps) do
             if s.group and s.t and not s.opt and s.level <= level and not seen[s.t] and not ns.QuestDone(s.t) then
                 seen[s.t] = true
-                by[s.group] = (by[s.group] or 0) + ns.Worth(s.t) * (s.group == "old" and 0.2 or 1)
+                -- A quest that opens at Friendly is no help in getting there.
+                if s.group ~= "bonding" or ns.target > 3000 then
+                    by[s.group] = (by[s.group] or 0) + ns.Worth(s.t) * (s.group == "old" and 0.2 or 1)
+                end
             end
         end
     end
     return by
 end
 
+-- Where to go next with Craftsman's Writs: a finished one in your quest log, then any you hold, then the stop worth most.
+local function nextWrit()
+    local level, best, most = UnitLevel("player"), nil, 0
+    for _, stop in ipairs(ns.writs) do
+        local worth = 0
+        for i = 2, #stop do
+            local w = stop[i]
+            if ns.QuestOn(w[1]) then worth = worth + (ns.QuestReady(w[1]) and 1000000 or 10000)
+            elseif w[4] <= level and not ns.QuestDone(w[1]) then worth = worth + w[3] end
+        end
+        if worth > most then best, most = stop[1], worth end
+    end
+    return best
+end
+
 local function makePlan()
     if not active then ns.plan = nil return end
     local f = ns.faction_by[active]
+    if f.writs then
+        local place = nextWrit()
+        for _, stop in ipairs(place and ns.stops or {}) do
+            for _, s in ipairs(stop.steps) do
+                if s.fill then s.at, s.text = place, "Deliver Craftsman's Writs. Next: " .. place[4] .. ". Ways to earn lists every stop" end
+            end
+        end
+    end
     local rep = ns.RepWith(active)
     local plan = { faction = f, rep = rep, target = ns.target, left = math.max(0, ns.target - rep), quests = 0, bags = 0, use = {}, fill = {} }
     for _, h in ipairs(f.hand) do
-        if rep >= (h[7] or -42000) and rep < (h[8] or 42000) then
+        if rep >= (h[7] or -42000) and rep < (h[8] or 42000) and (not h[9] or ns.QuestDone(h[9])) then
             plan.bags = plan.bags + math.floor(ns.Count(h[1], true) / h[3]) * h[4]
         end
     end
@@ -94,6 +118,7 @@ local function hidden(s)
         for _, one in ipairs(plan.fill) do if one[1] == s.fill then return false end end
         return true
     end
+    if s.reach and s.reach >= plan.target then return true end
     return s.group ~= nil and not plan.use[s.group] and not onLog(s)
 end
 
@@ -135,7 +160,7 @@ end
 -- "about 3 more runs like your last one" or "about 46 hand-ins"
 local function amount(one)
     local way, rep, units = one[1], one[2], one[3]
-    if units then return ("about %s %s%s"):format(thousands(units), way[4], units == 1 and "" or way[4] == "boss" and "es" or "s")
+    if units and not (way[4] == "run" and lastRun()) then return ("about %s %s%s"):format(thousands(units), way[4], units == 1 and "" or way[4] == "boss" and "es" or "s")
         .. (way[7] and ", " .. way[7] or "") end
     local last = lastRun()
     return last and ("about %d runs like your last one"):format(math.ceil(rep / last.rep)) or "dungeon runs: your first one shows how many"
@@ -187,13 +212,47 @@ local function drawStandings(list)
     end
     list:Add("Others", 0, nil, "GameFontNormal")
     list:Add("- Your home city: Honored makes epic riding 100g cheaper. Most characters have it from leveling quests.", 0)
-    list:Add("- Cenarion Circle, Hydraxian Waterlords, Barkskin Burrow: nothing in these guides needs them.", 0)
+    list:Add("- Cenarion Circle, Shen'dralar, Hydraxian Waterlords: nothing in these guides needs them.", 0)
 end
 
 local function none(list)
     if active then return false end
     list:Add("Pick a faction first.", 0, { tip = "Click: the factions", click = function() ns.ShowTab("standings") end })
     return true
+end
+
+-- Who takes which writ: first the ones in your quest log, then the stops that are worth most to you. Each counts once.
+local STOPS = 12
+local function drawWrits(list)
+    local level, left, stops = UnitLevel("player"), 0, {}
+    list:Add("Your writs", 0, nil, "GameFontNormal")
+    local carried = 0
+    local function row(place, text, right)
+        local function go() ns.SetWaypoint({ at = place }, true) end
+        list:Add(text, 0, { tip = place[4] .. (" (%.1f, %.1f)"):format(place[2], place[3]) .. "\n|cff9d9d9dClick: waypoint|r", click = go }, nil,
+            { right = right })
+    end
+    for _, stop in ipairs(ns.writs) do
+        local worth, names = 0, {}
+        for i = 2, #stop do
+            local w = stop[i]
+            if ns.QuestOn(w[1]) then
+                carried = carried + 1
+                row(stop[1], (ns.QuestReady(w[1]) and TICK or OPEN) .. w[2] .. "  " .. GREY .. stop[1][4] .. "|r", GOLD .. "+" .. w[3] .. "|r")
+            end
+            if w[4] <= level and not ns.QuestDone(w[1]) then worth, names[#names + 1], left = worth + w[3], w[2], left + 1 end
+        end
+        if worth > 0 then stops[#stops + 1] = { stop[1], worth, names, #stops } end
+    end
+    if carried == 0 then list:Add(GREY .. "None in your quest log. Open a sealed writ and right-click the order to see it here.|r", 0) end
+    list.y = list.y + 8
+    list:Add("Best stops", 0, nil, "GameFontNormal", { right = GREY .. left .. " writs left at your level|r" })
+    table.sort(stops, function(a, b) if a[2] ~= b[2] then return a[2] > b[2] end return a[4] < b[4] end)
+    for i = 1, math.min(STOPS, #stops) do
+        row(stops[i][1], "- " .. stops[i][1][4], GOLD .. "+" .. thousands(stops[i][2]) .. "|r")
+        list:Add(GREY .. table.concat(stops[i][3], ", ") .. "|r", 18)
+    end
+    list.y = list.y + 8
 end
 
 local function drawWays(list)
@@ -212,13 +271,14 @@ local function drawWays(list)
         for _, h in ipairs(f.hand) do
             local have, data = ns.Count(h[1], true), ns.ItemData(h[1])
             if h[5] then data.click = function() ns.SetWaypoint({ at = ns.places[h[5]] }, true) end end
-            local open = not h[7] or (rep >= h[7] and rep < h[8])
+            local open = not h[7] or (rep >= h[7] and rep < h[8]) -- quests that open a hand-in are in its note
             list:Add(("%s  |c%s%d/%d|r  %s+%d|r%s"):format(ns.ItemName(h[1], h[2]), have >= h[3] and "ff40ff40" or "ffffffff", have, h[3],
                 GOLD, h[4], open and "" or GREY .. "  from " .. ns.StandingName(h[7]) .. " to " .. ns.StandingName(h[8]) .. "|r"), 0, data)
             list:Add(GREY .. h[6] .. "|r", 18)
         end
         list.y = list.y + 8
     end
+    if f.writs then drawWrits(list) end
     if f.more then
         list:Add("Not on the route", 0, nil, "GameFontNormal")
         for _, line in ipairs(f.more) do list:Add("- " .. line, 0) end
@@ -294,9 +354,12 @@ ns.RegisterGuide({
         end },
         { id = "standing", label = "Goal", options = function()
             local list = {}
+            local f = ns.faction_by[active]
             for _, value in ipairs(STANDINGS) do
-                list[#list + 1] = { value, ns.StandingName(value), active and ns.RepWith(active) >= value and "reached"
-                    or active and value == ns.faction_by[active].best and "usually enough" or nil }
+                if not f or value <= (f.max or 42000) then
+                    list[#list + 1] = { value, ns.StandingName(value), active and ns.RepWith(active) >= value and "reached"
+                        or f and value == f.best and "usually enough" or nil }
+                end
             end
             return list
         end, get = function() return ns.target end, set = function(value) if active then ns.PlanReputation(active, value) end end },

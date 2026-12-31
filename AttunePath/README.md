@@ -88,7 +88,8 @@ Step fields: `c` chain, `at` place (`{ uiMapID, x, y, name }` or a key of the gu
 `a` accept quest, `t` hand in quest, `o` quest objective (`part` names one of several), `i` item `{ id, count }` for
 quest `q`, `lvl` reach a level. A quest can be a list of ids (any of them counts). `par` = can be done at any time,
 `need` = items, gold or reputation without which the step is held back (see `short` in `Core.lua`), `bring` = the same, but only
-a warning, `opt` = optional, `after` = quests that must be done before this one can be accepted. For anything else, give a step a
+a warning, `opt` = optional, `use` = an item (or list) to click for this step: it gets a button beside the tracker, as items the game ties to a
+quest do by themselves, `after` = quests that must be done before this one can be accepted. For anything else, give a step a
 `key` (unique name) and `done()`, and if you like `count()` (progress text) or `tab` (opens that tab when clicked).
 
 Optional guide fields: `needs()`, `gold()` and `also()` (fill the Shopping tab, which adds up all open guides), `tabs` (`{ { id, label, draw = function(list) } }`), `tracker(list)`, `tooltip(itemID)`,

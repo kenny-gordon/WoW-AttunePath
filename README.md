@@ -16,6 +16,7 @@ waypoint to the next one. No other addons are required.
 | `AttunePath_Onyxia` | Onyxia attunement |
 | `AttunePath_Tier05` | Tier 0.5 set |
 | `AttunePath_RaidPrep` | Raid prep |
+| `AttunePath_Reputation` | Reputation for nine factions |
 | `AttunePath_Gold` | Gold making |
 | `AttunePath_Events` | Seasonal events |
 

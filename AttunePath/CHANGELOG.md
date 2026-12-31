@@ -1,5 +1,18 @@
 # Changelog
 
+## Next version
+
+Checked by simulation, not yet in the live game. Restart the game after updating: there are new files.
+
+- Quest item buttons: when a step needs you to use an item you carry, a button for it appears beside the tracker. Click it, or set
+  a key under Key Bindings, AddOns. The game does not let addons change these buttons in combat, so they follow your steps again
+  after the fight. You can turn them off in the Options.
+- Reputation guide, four more to pick from: Barkskin Burrow, Nightclaw Druids, Kirin Tor (Alliance), and your side's supply
+  faction, the Azeroth Commerce Authority or Durotar Supply and Logistics. Factions of the other side are not shown.
+- For the supply faction, Ways to earn lists the Craftsman's Writs in your quest log and the best stops for the rest. The
+  waypoint goes to the next customer.
+- Fixed: a few reputation quests with more than one quest before them could show as ready too early or too late.
+
 ## 1.0.0-beta2
 
 The new pages and the Reputation routes have been checked by simulation. Restart the game after updating.

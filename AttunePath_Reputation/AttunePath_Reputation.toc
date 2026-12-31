@@ -10,12 +10,13 @@
 ## LoadOnDemand: 1
 ## X-AttunePath-Guide: rep
 ## X-AttunePath-Title: Reputation
-## X-AttunePath-Levels: 45-60
+## X-AttunePath-Levels: 10-60
 ## X-AttunePath-Order: 61
 ## X-AttunePath-Shared: 1
 ## X-AttunePath-Commands: standings repways rewards
 
 Quests.lua
+Writs.lua
 Factions.lua
 Route.lua
 Guide.lua

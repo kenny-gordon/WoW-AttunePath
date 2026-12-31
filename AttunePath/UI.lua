@@ -361,6 +361,7 @@ local function buildHUD()
         self:StopMovingOrSizing()
         ns.db.point = cornerOf(self)
         ns.PlaceHUD()
+        ns.UpdateItems()
     end)
     panel(hud, 0.8)
     hud.body = CreateFrame("Frame", nil, hud)
@@ -751,12 +752,14 @@ local function drawOptions(list)
             "GameFontHighlight", { change = change, right = ("|cffffd100%d%%|r"):format(math.floor(value * 100 + 0.5)) })
     end
 
-    list:Add("Click a line to change it. Keys for the window, tracker and waypoint are in the game's Key Bindings, under AddOns.", 0)
+    list:Add("Click a line to change it. Keys for the window, tracker, waypoint and quest items are in the game's Key Bindings, under AddOns.", 0)
     heading("Tracker")
     switch("Show the tracker", db.hud, "The small box with your next steps.", function() ns.SetOption("hud", not db.hud) end)
     switch("Short tracker", db.small, "Only the current step.", function() ns.SetOption("small", not db.small or nil) end)
     switch("Lock the tracker", db.lock, "Locked: it cannot be dragged by accident.", function() ns.SetOption("lock", not db.lock or nil) end)
     switch("Hide the tracker in combat", db.calm, "It comes back when the fight is over.", function() ns.SetOption("calm", not db.calm or nil) end)
+    switch("Quest item buttons", not db.noItems, "Beside the tracker, for steps where you have to use an item. You can set keys for them too.",
+        function() ns.SetOption("noItems", not db.noItems or nil) end)
     percent("Tracker size", db.scale or 1, function(step) ns.SetScale((db.scale or 1) + step) end)
     percent("Tracker background", db.alpha or 0.8, function(step)
         db.alpha = math.floor(math.max(0, math.min(1, (db.alpha or 0.8) + step * 2)) * 100 + 0.5) / 100
@@ -887,5 +890,6 @@ end
 function ns.UpdateUI()
     if not hud then return end
     if ns.guide and ns.state then drawHUD(ns.state) else hud:Hide() end
+    ns.UpdateItems()
     drawWindow(ns.state)
 end

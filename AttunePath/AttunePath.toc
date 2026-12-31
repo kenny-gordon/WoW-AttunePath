@@ -16,4 +16,5 @@ Core.lua
 Shared.lua
 Addons.lua
 UI.lua
+Items.lua
 Overview.lua

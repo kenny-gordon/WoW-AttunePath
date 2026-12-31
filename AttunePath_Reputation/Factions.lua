@@ -1,4 +1,4 @@
--- The five factions: why you would want them, the ways to earn reputation once the quests are done, and what they sell.
+-- The factions: why you would want them, the ways to earn reputation once the quests are done, and what they sell.
 -- Amounts are base values, before racial and Legacy bonuses. `sure = false` marks what the sources do not agree on.
 local _, ns = ...
 setmetatable(ns, { __index = AttunePath }) -- the core's helpers
@@ -6,8 +6,41 @@ setmetatable(ns, { __index = AttunePath }) -- the core's helpers
 local NEUTRAL, FRIENDLY, HONORED, REVERED, EXALTED = 0, 3000, 9000, 21000, 42000
 
 -- fill = { from, up to, each, unit, text, place, remark }: from and up to are standings, each = reputation per unit.
--- hand = the repeatable hand-ins: { item, name, amount, reputation, place, note, from, up to }
+-- hand = the repeatable hand-ins: { item, name, amount, reputation, place, note, from, up to, quest that opens it }
 -- sells = { standing, { item, name }, ... } or { standing, "text" }
+-- side = only for that side, max = the highest standing you can reach, writs = has Craftsman's Writs (Writs.lua)
+-- The supply factions, one for each side: the same quests, writs and wares at another camp.
+local function supply(id, name, side, who)
+    return {
+        id = id, name = name, level = 10, best = HONORED, side = side, writs = true,
+        why = "For crafters: more than 300 recipes, bought with Merchant's Favor. Honored opens the best of them, and three quests "
+            .. "take you all the way there.",
+        skip = "Nothing in these guides needs it. Crates pay Favor to spend, but no reputation.",
+        fill = {
+            { NEUTRAL, EXALTED, 225, "writ", "Deliver Craftsman's Writs. Ways to earn lists who takes which, best stops first", who },
+        },
+        hand = {
+            { 262917, "Notarized Shipping Container", 1, 50, who, "An empty Waylaid Crate plus a Forged Delivery Receipt: 15 Favor from "
+                .. "the Uncertified Scribe in the camp", FRIENDLY, EXALTED },
+        },
+        tips = {
+            "Shipping Label, You're Hired! and Special Deliveries are worth 9,000 together: Neutral to Honored with 4 crates and 3 writs.",
+            "Search the Auction House for Waylaid and Writ. A crate takes one bundle from its list, not all of them, and herb and ore "
+                .. "crates are the cheapest to fill.",
+            "You do not need the profession for a writ: buy the item. Do not wear it, and do not buy it back from a vendor, or it does "
+                .. "not count.",
+            "Each writ counts once per character: 175 for a Journeyman's, 225 for an Expert's, 300 for an Artisan's.",
+            "Beyond Honored, collect the writs for one stop first and make one trip.",
+            "Not certain: the game's data lists 100 less per writ than players report. The guide uses the players' numbers.",
+        },
+        sells = {
+            { FRIENDLY, { 262902, "Forged Delivery Receipt" }, "Most mid-level recipes, 60 to 120 Favor" },
+            { HONORED, "The top recipes of every profession, 90 to 360 Favor", { 270888, "Advertising License Application" } },
+            { REVERED, "Packmule Treat, a pet, 1,500 Favor" },
+            { EXALTED, "Reins of the Pack Kodo, 6,000 Favor, and the faction's tabard, 200 Favor" },
+        },
+    }
+end
 ns.factions = {
     {
         id = 529, name = "Argent Dawn", level = 50, best = HONORED,
@@ -156,7 +189,99 @@ ns.factions = {
             { EXALTED, { 19210, "Plans: Ebon Hand" }, { 19211, "Plans: Blackguard" }, { 19212, "Plans: Nightfall" } },
         },
     },
+    supply(2586, "Azeroth Commerce Authority", "Alliance", "marcy"),
+    supply(2587, "Durotar Supply and Logistics", "Horde", "dokimi"),
+    {
+        id = 2747, name = "Barkskin Burrow", level = 54, best = HONORED,
+        why = "Honored sells the Barkskin Satchel, an 18-slot bag. Revered has level 60 weapons, Exalted the Alchemist's Stone recipe "
+            .. "and a trinket.",
+        skip = "Got enough bag space? Then nothing in these guides needs it.",
+        fill = {
+            { -42000, EXALTED, 150, "hand-in", "Kill furbolgs in Deadwood Den and hand their beads to Brerufa, 8 for 150", "den" },
+        },
+        hand = {
+            { 263439, "Deadwood Tribal Beads", 8, 150, "brerufa", "about every second furbolg in Deadwood Den. After Balance Through Strength", nil, nil, 93952 },
+        },
+        tips = {
+            "You start at Hostile, 3,400 below Neutral. The quests carry you past that, to about halfway through Neutral.",
+            "Do not hand in every bead: Dala Fairmaw's wares cost beads too. The bag is 15, a weapon 20, the trinket 25.",
+            "Farm the south side of Deadwood Den, from 24, 70 to 38, 67. It is thick with furbolgs, and Brerufa is next to it.",
+            "The chieftain's camp drops fewer beads, and its furbolgs are tougher. Go there for the quests only.",
+            "Beads cannot be traded, so there is nothing to buy. One hand-in takes about 16 kills.",
+        },
+        sells = {
+            { FRIENDLY, { 274415, "Recipe: Sweetpaw Jam" } },
+            { HONORED, { 262801, "Barkskin Satchel" }, { 274424, "Formula: Enchant Gloves - Lotus Claw" },
+                { 254134, "Pattern: Mooncloth Reagent Bag" } },
+            { REVERED, { 274419, "Bear Poking Stick" }, { 274420, "Wisepaw Totem" }, { 274417, "Barkskin Baubles" },
+                { 274418, "Burrow Barricade" } },
+            { EXALTED, { 13517, "Recipe: Alchemist's Stone" }, { 268873, "Defender of the Barkskin" } },
+        },
+    },
+    {
+        id = 2740, name = "Kirin Tor", level = 24, best = FRIENDLY, max = HONORED, side = "Alliance",
+        why = "Friendly sells eight Azure recipes, head and shoulders, for blacksmiths, leatherworkers and tailors.",
+        skip = "Not a crafter? Skip it. Honored sells nothing, and nothing repeatable goes past it.",
+        fill = {
+            { NEUTRAL, HONORED - 1, 1000, "run", "Run the City of Dalaran. Its enemies pay until one point short of Honored", "dalaran" },
+            { HONORED - 1, HONORED, 150, "hand-in", "Hand 5 Motes of Unstable Magic to Archmage Celindra: the last point needs a hand-in",
+                "celindra" },
+        },
+        hand = {
+            { 274964, "Mote of Unstable Magic", 5, 150, "celindra", "enemies of level 50 and up, while the Arcane Censer's buff is on you. "
+                .. "After Unstable Magic", NEUTRAL, HONORED, 96603 },
+        },
+        tips = {
+            "A City of Dalaran run pays about 900 to 1,300, more than any quest. At level 60 it is quick.",
+            "Only one of the group needs the Dalaran Sewer Key.",
+            "Use the Arcane Censer before every dungeon from level 50 on. Its buff lasts 2 hours and ends when you die.",
+            "Casters drop motes most often: the Sunken Temple, Blackmaw Hold, Scholomance and Stratholme.",
+            "Going for Honored? Keep one quest or mote hand-in for the end, because the dungeon stops one point short.",
+            "No flight path goes to Dalaran. Set your hearthstone at its inn while you do this.",
+        },
+        sells = {
+            { FRIENDLY, { 276984, "Plans: Azure Skyforged Helm" }, { 276985, "Plans: Azure Skyforged Pauldrons" },
+                { 276986, "Pattern: Azure Gustwoven Hood" }, { 276987, "Pattern: Azure Gustwoven Spaulders" },
+                { 276988, "Pattern: Azure Windraveled Cover" }, { 276989, "Pattern: Azure Windraveled Drapes" },
+                { 276990, "Pattern: Azure Stormsewn Cowl" }, { 276991, "Pattern: Azure Stormsewn Epaulets" } },
+            { EXALTED, { 285327, "Kirin Tor Tabard" } },
+        },
+    },
+    {
+        id = 2758, name = "Nightclaw Druids", level = 9, best = REVERED,
+        why = "For looks: a squirrel pet at Revered, shoulders and a title at Exalted, and recipes that match the Skyborne armor.",
+        skip = "Nothing here makes you stronger. Its quests need an account with the Skyborne.",
+        fill = {
+            { NEUTRAL, EXALTED, 200, "hand-in", "Kill Al'Aketh cultists at the Shrine of Akir and hand Vayn Moongaze their ears, 5 for 200",
+                "akir" },
+        },
+        hand = {
+            { 258771, "Al'Aketh Cultist's Ear", 5, 200, "vayn", "Al'Aketh cultists at the Shrine of Akir and beside the cave. After Mercy "
+                .. "Falls on Deaf Ears", nil, nil, 93165 },
+        },
+        tips = {
+            "The quests come first: 5,100 reputation, 2,100 into Friendly. After that it is all ears.",
+            "Come back at a high level. The cultists are level 8 to 11, and the hand-in never closes.",
+            "The camps at the cave and the Shrine drop an ear about every fifth kill, the southern ones half as often.",
+            "The quest text says ten ears, but five are enough.",
+            "Getting there: Alliance takes the Skycutter from the north side of Dalaran, Horde the one from Skywatcher Plateau in Mulgore.",
+        },
+        more = {
+            "Skyborne druids: Strength and Mercy and Child of Nature, their level 10 class quests, are worth 100 each.",
+        },
+        sells = {
+            { FRIENDLY, "Cloudy and Azure recipes: wrists, hands, waist and feet, about 10 silver each" },
+            { HONORED, "Cloudy and Azure recipes: chest and legs, 13 silver each" },
+            { REVERED, { 280347, "Shadowgale Squirrel" } },
+            { EXALTED, { 280363, "Nightclaw Mantle" }, "The title: of the Nightclaw" },
+        },
+    },
 }
+-- Only the ones your side can earn.
+for i = #ns.factions, 1, -1 do
+    local side = ns.factions[i].side
+    if side and side ~= ns.faction then table.remove(ns.factions, i) end
+end
 ns.faction_by = {}
 for _, f in ipairs(ns.factions) do ns.faction_by[f.id] = f end
 
@@ -177,5 +302,13 @@ ns.places = {
     incendosaur = { 1427, 48.5, 26.5, "Incendosaurs, the Slag Pit, Searing Gorge" },
     brd        = { 1428, 29.4, 38.3, "Blackrock Depths, Blackrock Mountain" },
     lokhtos    = { 1428, 29.4, 38.3, "Lokhtos Darkbargainer, Grim Guzzler, Blackrock Depths" },
+    marcy      = { 1433, 9.7, 70.9, "Marcy Baker, Three Corners, Redridge Mountains" },
+    dokimi     = { 1413, 50.1, 29.4, "Dokimi, west of the Crossroads, the Barrens" },
+    brerufa    = { 2482, 20.6, 71.7, "Brerufa, Mount Hyjal" },
+    den        = { 2482, 26.0, 73.0, "Deadwood Den, south side, Mount Hyjal" },
+    dalaran    = { 1416, 8.5, 59.2, "City of Dalaran, sewer gate on the west wall" },
+    celindra   = { 1416, 14.2, 60.0, "Archmage Celindra, Violet Citadel, Dalaran" },
+    akir       = { 2521, 65.5, 50.4, "Shrine of Akir, Zephras Isle" },
+    vayn       = { 2521, 63.8, 36.0, "Vayn Moongaze, Zephras Isle" },
 }
 for key, place in pairs(AttunePath.hyjalPlaces) do ns.places[key] = place end

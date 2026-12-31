@@ -30,7 +30,7 @@ AttunePath shows what to do next, ticks steps off as you do them, and sets a way
 - **Onyxia attunement:** the full chain to the Drakefire Amulet, for both factions.
 - **Tier 0.5 set:** the dungeon set upgrades, with materials and gold. Pick how far you want to go.
 - **Raid prep:** pick a raid and your spec, and get arcanums and a check of your enchants, consumables and resistances for your spec.
-- **Reputation:** Argent Dawn, The Watchers, Guardians of Hyjal, Timbermaw Hold and Thorium Brotherhood. Pick a standing and it plans the quests, hand-ins and runs, or tells you that you can skip it.
+- **Reputation:** Argent Dawn, The Watchers, Guardians of Hyjal, Timbermaw Hold, Thorium Brotherhood, Barkskin Burrow, Nightclaw Druids, Kirin Tor and the supply factions. Pick a standing and it plans the quests, hand-ins and runs, or tells you that you can skip it.
 - **Gold making:** the weekly quest, profession cooldowns, quests that pay gold, farms and what sells, with a gold goal.
 - **Seasonal events:** opens on the event that is on now, or helps you prepare for the next one.
 
