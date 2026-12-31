@@ -1,0 +1,28 @@
+# Plays every guide from start to end against a stand-in for the game. Release runs this first; it can also be started by hand.
+name: Tests
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false # show everything that is wrong at once
+      matrix:
+        share: [1/4, 2/4, 3/4, 4/4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Lua
+        run: sudo apt-get update -q && sudo apt-get install -yq lua5.4
+
+      - name: Play the guides
+        run: node tests/run.mjs --share=${{ matrix.share }}

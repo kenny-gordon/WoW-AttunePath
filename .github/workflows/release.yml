@@ -1,4 +1,5 @@
-# Pushing a tag vX.Y.Z (or vX.Y.Z-beta1, -alpha1) builds the zip, makes the GitHub release, and sends it to CurseForge.
+# Pushing a tag vX.Y.Z (or vX.Y.Z-beta1, -alpha1) runs the tests, builds the zip, makes the GitHub release, and sends it to
+# CurseForge. If a test fails, nothing is published.
 # Every toc must carry that version, and AttunePath/CHANGELOG.md must have a part for it: it becomes the notes.
 # A release that is already there, made by hand, keeps its own notes and only gets the zip.
 # Without the secret CF_API_TOKEN and the variable CF_PROJECT_ID nothing goes to CurseForge.
@@ -15,7 +16,11 @@ concurrency:
   group: release-${{ github.ref_name }}
 
 jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
   release:
+    needs: tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
