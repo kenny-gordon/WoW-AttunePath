@@ -40,6 +40,8 @@ Onyxia, Tier 0.5, Raid prep and Reputation can run together as one route, so eac
 
 - An overview per guide: what to do now, what you are waiting for, and how far you are from your goal
 - A small tracker with your current step, and a window with the whole route
+- Quest item buttons beside the tracker, for steps where you have to use an item
+- A countdown for the 45-minute Baron run in Stratholme
 - A shopping list that adds up what your guides need, counting your bags and bank
 - Every guide is a separate addon that only loads when you use it, and you can turn off the ones you do not want
 - Key bindings, tracker and window size, and an option to hide the tracker in combat
@@ -63,6 +65,6 @@ No other addon is needed. If you have them, AttunePath uses Questie (quest spots
 
 ## Credits
 
-Quest data comes from [QuestieDB](https://github.com/Questie/QuestieDB) by the Questie team and contributors. Flight data used to calculate the leveling route comes from FarstriderLibData by Savi and Deathwing. Enchant, consumable and resistance gear choices follow Wowhead's guides. The full list is in `CREDITS.md`.
+Quest data comes from [QuestieDB](https://github.com/Questie/QuestieDB) by the Questie team and contributors. Flight data used to calculate the leveling route comes from FarstriderLibData by Savi and Deathwing. Enchant, consumable and resistance gear choices follow Wowhead's guides. The full list is in the addon's credits file.
 
 AttunePath is free software under GPL-3.0. It is not affiliated with Blizzard Entertainment, Questie or Wowhead.
