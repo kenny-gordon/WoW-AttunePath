@@ -640,27 +640,41 @@ local function fit(height)
     ns.ScrollTo(window.offset)
 end
 
+-- A guide for a higher level is greyed out and says from which level it is meant. It still opens.
+local function startsAt(pack) return tonumber(pack.levels:match("^%d+")) or 1 end
 local function drawGuides(list)
+    local level = UnitLevel("player")
+    local function label(active, off, from)
+        if active then return "|cffffc83dshowing now|r" end
+        if off then return "|cff9d9d9dturned off|r" end
+        return from > level and ("|cffd9874ffrom level %d|r"):format(from) or nil
+    end
+    local function early(from) return from > level and ("Meant for level %d and up, and you are %d. You can still look. "):format(from, level) or "" end
     list:Add("Click a guide to switch to it. Right-click turns it off. Your progress in every guide is kept.", 0)
     list.y = list.y + 6
     if ns.Available(ns.TOGETHER) then
-        local names, active = {}, ns.guide and ns.guide.id == ns.TOGETHER
-        for _, pack in ipairs(ns.SharedPacks()) do names[#names + 1] = pack.title end
-        list:Add("Together", 0, {
-            tip = "Fewest trips: every stop does the work of all these guides at once.",
+        local names, starts, active = {}, {}, ns.guide and ns.guide.id == ns.TOGETHER
+        for i, pack in ipairs(ns.SharedPacks()) do names[i], starts[i] = pack.title, startsAt(pack) end
+        table.sort(starts)
+        local from = starts[2] -- it takes two guides to share a trip
+        local grey = from > level and not active
+        list:Add(grey and "|cff7f7f7fTogether|r" or "Together", 0, {
+            tip = early(from) .. "Fewest trips: every stop does the work of all these guides at once.",
             click = function(mouse) if mouse ~= "RightButton" and ns.Activate(ns.TOGETHER) then ns.ShowTab("route") end end,
-        }, "GameFontNormal", { card = true, lit = active, icon = ns.ICON, right = active and "|cffffc83dshowing now|r" or nil,
-            sub = "|cffa8a6a0One shared route for " .. table.concat(names, ", ") .. ". Turn one off to leave it out.|r" })
+        }, "GameFontNormal", { card = true, lit = active, icon = ns.ICON, dim = grey, right = label(active, false, from),
+            sub = (grey and "|cff6f6f6f" or "|cffa8a6a0") .. "One shared route for " .. table.concat(names, ", ") .. ". Turn one off to leave it out.|r" })
     end
     for _, pack in ipairs(ns.Packs()) do
         local active, off = ns.guide and ns.guide.id == pack.id, ns.IsOff(pack.id)
-        list:Add(("%s  |cff9d9d9dlevel %s|r"):format(off and ("|cff7f7f7f" .. pack.title .. "|r") or pack.title, pack.levels), 0,
-            { tip = off and "Click to turn it on" or "Click to show it. Right-click to turn it off.", click = function(mouse)
+        local from = startsAt(pack)
+        local grey = off or from > level and not active
+        list:Add(("%s  |cff%slevel %s|r"):format(grey and ("|cff7f7f7f" .. pack.title .. "|r") or pack.title,
+            from > level and "d9874f" or "9d9d9d", pack.levels), 0,
+            { tip = early(from) .. (off and "Click to turn it on" or "Click to show it. Right-click to turn it off."), click = function(mouse)
                 if mouse == "RightButton" then ns.TurnOff(pack.id)
                 elseif ns.Activate(pack.id) then ns.ShowTab("route") end
-            end }, "GameFontNormal", { card = true, lit = active, icon = pack.icon or ns.ICON, dim = off,
-                right = active and "|cffffc83dshowing now|r" or off and "|cff9d9d9dturned off|r" or nil,
-                sub = (off and "|cff6f6f6f" or "|cffa8a6a0") .. pack.notes .. "|r" })
+            end }, "GameFontNormal", { card = true, lit = active, icon = pack.icon or ns.ICON, dim = grey,
+                right = label(active, off, from), sub = (grey and "|cff6f6f6f" or "|cffa8a6a0") .. pack.notes .. "|r" })
     end
     if #ns.Packs() == 0 then list:Add("No guide packs are installed or enabled.", 0) end
 end

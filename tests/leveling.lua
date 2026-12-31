@@ -67,7 +67,7 @@ local function run(race,faction,start,killf,saved,probe)
   env.AttunePathDB=saved ev.s_OnEvent(ev,"ADDON_LOADED","AttunePath")
   -- quest table for the objective stub
   q0={} ev.s_OnEvent(ev,"PLAYER_LOGIN")
-  if probe then while #timers>0 do table.remove(timers,1)() end probe(ns,env,who) return end
+  if probe then while #timers>0 do table.remove(timers,1)() end probe(ns,env,who,frames,function() while #timers>0 do table.remove(timers,1)() end end) return end
   local core=ns ns=packns.AttunePath_Leveling
   if not check(ns and core.guide.id=="level",who.." leveling is the default") then return end
   q0=(faction=="Horde" and ns.dataHorde or ns.dataAlliance)().quests
@@ -127,6 +127,15 @@ if pick=="start" then
     -- a pick in the game stays, also after the next login
     local db run(5,"Horde",l,0,{chains="both"},function(ns,env) env.SlashCmdList.ATTUNEPATH("together") if l<55 then check(ns.db.picked,"pick is kept at "..l) end db=ns.db end)
     opens(l,db,"together","picked by command")
+    -- the Guides tab greys out what is above your level, and it still opens
+    run(5,"Horde",l,0,nil,function(ns,env,who,frames,flush) ns.Activate("level") ns.ShowTab("guides") flush()
+      local function card(x) for _,f in ipairs(frames) do if f.data and f.data.click and f.label and f.shown~=false and tostring(f.label.text):find(x,1,true) then return f end end end
+      for x,from in pairs{Together=55,["Onyxia attunement"]=55,["Tier 0.5 set"]=55,["Raid prep"]=58} do local c=card(x) check(c,"card "..x)
+        check((tostring(c.label.text):find("7f7f7f")~=nil)==(l<from),x.." grey at "..l) check((c.data.tip:find("Meant for level "..from)~=nil)==(l<from),x.." tip at "..l)
+        check((tostring(c.right.text):find("from level "..from)~=nil)==(l<from),x.." label at "..l) end
+      check(not tostring(card("Leveling 1-60").label.text):find("7f7f7f"),"Leveling is not grey at "..l)
+      card("Onyxia attunement").s_OnClick(card("Onyxia attunement"),"LeftButton") flush() check(ns.guide.id=="ony","opens anyway at "..l)
+      ns.ShowTab("guides") flush() check(not tostring(card("Onyxia attunement").label.text):find("7f7f7f"),"showing now is not grey at "..l) end)
     db=opens(l,{chains="both"},low,"twice") opens(l,db,low,"second login")
   end
 end

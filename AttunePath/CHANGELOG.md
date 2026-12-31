@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Guides tab: guides above your level are greyed out and say from which level they are meant. You can still open them.
+
 ## 1.0.0-beta4
 
 - Fixed: characters below 55 that had used the very first version opened on the endgame guides. They now open on Leveling, unless
