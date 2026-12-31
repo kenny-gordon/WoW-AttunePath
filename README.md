@@ -5,10 +5,6 @@
 Step-by-step guides for World of Warcraft: Forever. AttunePath shows what to do next, ticks steps off as you do them, and sets a
 waypoint to the next one. No other addons are required.
 
-![Simulated preview of the guide window](release/new-look-preview.png)
-
-*Simulated preview. The game uses its own font and icons.*
-
 | Folder | What it is |
 | --- | --- |
 | `AttunePath` | The core: tracker, window, waypoints and commands. Needed by every guide. |

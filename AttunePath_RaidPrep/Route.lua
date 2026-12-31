@@ -13,7 +13,6 @@ ns.places = {
     brm       = { 1428, 29.4, 38.3, "Blackrock Mountain entrance" },
     hyjal     = { 2482, nil, nil, "Mount Hyjal" },
     thera     = { 1452, 53.0, 40.4, "Thera Duskwhisper, Winterspring" },
-    nelanna   = { 1452, 53.0, 40.3, "Nelanna Keeneye, Winterspring" },
     barrow    = { 1452, 49.7, 47.1, "The Barrow Deeps entrance, Winterspring" },
     onyxia    = { 1445, 56.0, 71.0, "Onyxia's Lair, Dustwallow Marsh" },
     drazial   = { 1419, 50.6, 14.2, "Bloodmage Drazial, Blasted Lands" },

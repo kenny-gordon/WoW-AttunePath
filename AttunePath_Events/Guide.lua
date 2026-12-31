@@ -15,7 +15,6 @@ local handins = {
         { { 7901, 4582, 5, "Soft Bushy Tail" } }, { { 7902, 5117, 5, "Vibrant Plume" } },
         { { 7903, 11404, 10, "Evil Bat Eye" }, { 8222, 19933, 10, "Glowing Scorpid Blood" } } },
 }
-ns.handins = handins
 ns.decks = { { 7907, 19228, "Beasts Deck" }, { 7927, 19277, "Portals Deck" }, { 7928, 19257, "Warlords Deck" }, { 7929, 19267, "Elementals Deck" } }
 local byItem = {}
 for _, who in ipairs(handins) do

@@ -23,7 +23,6 @@ ns.places = {
     snowman   = { 1416, 35.4, 72.5, "Strange Snowman, Alterac Mountains" },
     greench   = { 1416, 37.3, 71.2, "The Abominable Greench, Alterac Mountains" },
     metzen    = { 1427, 68.7, 34.3, "Metzen, Searing Gorge" },
-    metzen2   = { 1446, 73.3, 48.0, "Metzen, Tanaris" },
     melnan    = { IF, 29.7, 75.3, "Melnan Darkstone, Ironforge" },
     kruban    = { ORG, 49.5, 60.3, "Kruban Darkblade, Orgrimmar" },
     emissary  = { SW, 61.7, 75.7, "Lunar Festival Emissary, Stormwind" },

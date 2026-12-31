@@ -2,9 +2,8 @@
 
 ## Only you can do these
 
-1. **Ask the Questie team about the data.** They say they are fine with others copying it under GPL-3.0, but also that they cannot promise it for every past contributor. A short message on their GitHub or Discord settles it.
-2. **Look at the pictures** in `screenshots`. They are cropped from yours. Some player names shine through the window very faintly. For cleaner ones, hide player names in the game settings and take them again.
-3. **Create the project and upload** with the texts in `curseforge-page.md`.
+1. **Look at the pictures** in `screenshots`. They are cropped from yours. Some player names shine through the window very faintly. For cleaner ones, hide player names in the game settings and take them again.
+2. **Create the project** with the texts in `curseforge-page.md`. Choose GPL version 3 as the license. The Questie team allows copying under it, but says it cannot promise that for every past contributor.
 
 ## Ten-minute check in the game
 
@@ -23,7 +22,7 @@ Turn on error messages first: `/console scriptErrors 1`. Restart WoW completely.
 
 ## Automatic uploads from GitHub
 
-Publishing a GitHub release, a pre-release too, builds the zip, attaches it and sends it to CurseForge. Until you do these steps it only builds and attaches the zip. **Ask the Questie team first:** from then on, every release goes to CurseForge.
+Publishing a GitHub release, a pre-release too, builds the zip, attaches it and sends it to CurseForge. Until you do these steps it only builds and attaches the zip. From then on, every release goes to CurseForge.
 
 1. Create the project on CurseForge. Its number is on the project's page.
 2. Make an API token on CurseForge, in your author account under API Tokens.

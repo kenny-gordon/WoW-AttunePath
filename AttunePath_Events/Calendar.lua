@@ -7,7 +7,6 @@ local function day(y, m, d)
     if m <= 2 then y, m = y - 1, m + 12 end
     return 365 * y + math.floor(y / 4) - math.floor(y / 100) + math.floor(y / 400) + math.floor((153 * (m - 3) + 2) / 5) + d - 719469
 end
-ns.Day = day
 local function weekday(n) return (math.floor(n) + 4) % 7 end -- 0 = Sunday
 local function dateOf(n)
     n = math.floor(n)
