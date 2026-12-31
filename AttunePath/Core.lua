@@ -225,6 +225,7 @@ function ns.Activate(id)
         if one.needs and #ns.tabs == 0 then ns.tabs[1] = { id = "shopping", label = "Shopping", draw = ns.DrawShopping } end
     end
     for _, t in ipairs(guide.tabs or {}) do ns.tabs[#ns.tabs + 1] = t end
+    if ns.started and ns.db.guide ~= id then ns.db.picked = true end -- the player's own choice, kept at any level
     ns.db.guide = id
     ns.ResetWaypoint()
     for _, one in ipairs(members) do if one.enter then one.enter() end end
@@ -600,12 +601,18 @@ local function start()
     hookTooltips()
     local wanted = ns.db.guide
     if not available(wanted) then wanted = firstPack() end
+    -- The first version saved the endgame guides for every character, so a low one may have them without picking them.
+    if wanted == TOGETHER and not ns.db.picked and firstPack() == "level" then
+        wanted = "level"
+        ns.Print("showing the Leveling guide, because you are level " .. UnitLevel("player") .. ". /ap together goes back.")
+    end
     if not wanted then
         if #ns.Packs() == 0 then ns.Print("no guide packs found. Install or enable one in the AddOns list.") end
         ns.UpdateUI()
         return
     end
     ns.Activate(wanted)
+    ns.started = true
     if not ns.db.welcomed then
         ns.db.welcomed = true
         ns.Print("/ap opens the guide, /ap guides switches to another one. Drag the tracker to move it.")

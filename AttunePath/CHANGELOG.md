@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0-beta4
+
+- Fixed: characters below 55 that had used the very first version opened on the endgame guides. They now open on Leveling, unless
+  you pick another guide yourself.
+
 ## 1.0.0-beta3
 
 Checked by simulation, not yet in the live game. Restart the game after updating: there are new files.

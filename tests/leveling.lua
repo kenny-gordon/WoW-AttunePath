@@ -1,4 +1,5 @@
 -- Plays the leveling route to 60. Part 0-24: race, starting level and how much is earned from kills.
+-- Part start: which guide a character opens on, new or with settings of an older version.
 local dir,S=arg[1],arg[2]
 math.randomseed(1) -- the same every time
 local RAW={} for i,q in pairs(dofile(S.."/data/quests.lua")) do RAW[i]={req=q[1],race=q[2],all=q[3],any=q[4],class=q[6],l=q.l,xp=q.xp,ex=q.ex or {},bad=q.bad} end
@@ -6,7 +7,7 @@ local NEED={400,900,1400,2100,2800,3600,4500,5400,6500,7600,8800,10100,11400,129
 local fails,checks=0,0
 local function check(c,m) checks=checks+1 if not c then fails=fails+1 if fails<25 then print("FAIL",m) end end return c end
 local BIT={[1]=1,[2]=2,[3]=4,[4]=8,[5]=16,[6]=32,[7]=64,[8]=128,[95]=1<<32,[96]=1<<33,[44]=2}
-local function run(race,faction,start,killf)
+local function run(race,faction,start,killf,saved,probe)
   local who=race.."/"..faction.."/from"..start.."/kills"..killf
   local class="WARRIOR" local P={level=start,xp=0,map=1429} local part={} local q0 local clock=0
   local function OBJ(id) local r={} for i,o in ipairs(q0[id] and q0[id][7] or {}) do local f=part[id.."."..i] or false r[i]={text=(o[2] or "thing").." slain: "..(f and "3/3" or "1/3"),finished=f} end return r end
@@ -63,9 +64,10 @@ local function run(race,faction,start,killf)
   files("AttunePath",ns)
 
   local ev for _,f in ipairs(frames) do if f.s_OnEvent and not ev then ev=f end end
-  ev.s_OnEvent(ev,"ADDON_LOADED","AttunePath")
+  env.AttunePathDB=saved ev.s_OnEvent(ev,"ADDON_LOADED","AttunePath")
   -- quest table for the objective stub
   q0={} ev.s_OnEvent(ev,"PLAYER_LOGIN")
+  if probe then while #timers>0 do table.remove(timers,1)() end probe(ns,env,who) return end
   local core=ns ns=packns.AttunePath_Leveling
   if not check(ns and core.guide.id=="level",who.." leveling is the default") then return end
   q0=(faction=="Horde" and ns.dataHorde or ns.dataAlliance)().quests
@@ -115,5 +117,18 @@ end
 local R={{1,"Alliance"},{3,"Alliance"},{4,"Alliance"},{7,"Alliance"},{95,"Alliance"},{2,"Horde"},{5,"Horde"},{6,"Horde"},{8,"Horde"},{96,"Horde"}}
 local pick=arg[3] for i,r in ipairs(R) do if true then
  for j,c in ipairs{{1,0.03},{1,0.10},{1,0},{23,0.03},{35,0.03},{47,0.03}} do if ((i-1)*6+j)%24==tonumber(pick) and fails<25 then run(r[1],r[2],c[1],c[2]) end end end end
+if pick=="start" then
+  local function opens(level,saved,want,label) local db
+    run(5,"Horde",level,0,saved,function(ns,env,who) db=ns.db check(ns.guide and ns.guide.id==want,label.." at "..level.." opens "..tostring(ns.guide and ns.guide.id).." instead of "..want) end) return db end
+  for _,l in ipairs{1,30,54,55,60} do local low=l<55 and "level" or "together"
+    opens(l,nil,low,"new character") opens(l,{chains="both"},low,"first version") opens(l,{guide="attune",filter={}},low,"second version") opens(l,{guide="together"},low,"never picked")
+    opens(l,{chains="ony"},"ony","Onyxia picked in the first version") opens(l,{guide="t05"},"t05","Tier 0.5 picked") opens(l,{guide="together",picked=true},"together","picked together")
+    opens(l,{guide="together",off={level=true}},"together","leveling turned off")
+    -- a pick in the game stays, also after the next login
+    local db run(5,"Horde",l,0,{chains="both"},function(ns,env) env.SlashCmdList.ATTUNEPATH("together") if l<55 then check(ns.db.picked,"pick is kept at "..l) end db=ns.db end)
+    opens(l,db,"together","picked by command")
+    db=opens(l,{chains="both"},low,"twice") opens(l,db,low,"second login")
+  end
+end
 if pick=="24" then run(44,"Horde",1,0.03) end
 print(checks.." checks, "..fails.." failures") os.exit(true,true)

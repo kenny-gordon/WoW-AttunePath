@@ -2,7 +2,7 @@
 ## Title: AttunePath: Raid prep
 ## Notes: Arcanums, raid reputations, and live checks for your enchants, consumables and resistances, by spec.
 ## Author: Metalbullz
-## Version: 1.0.0-beta3
+## Version: 1.0.0-beta4
 ## Category: Quests
 ## IconTexture: Interface\Icons\INV_Potion_97
 ## X-Credits: Recommendations from Wowhead's WoW: Forever class guides; quest data from QuestieDB (GPL-3.0)
