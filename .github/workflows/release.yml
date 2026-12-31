@@ -1,5 +1,5 @@
 # Publishing a GitHub release (a pre-release too) builds the zip, attaches it, and sends it to CurseForge.
-# Without the secret CF_API_TOKEN and the variable CF_PROJECT_ID it only builds. See release/before-you-upload.md.
+# Without the secret CF_API_TOKEN and the variable CF_PROJECT_ID it only builds.
 name: Release
 
 on:
