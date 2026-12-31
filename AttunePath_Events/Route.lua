@@ -18,6 +18,7 @@ ns.places = {
     sagorne   = { ORG, 38.7, 35.9, "Sagorne Creststrider, Orgrimmar" },
     cairne    = { TB, 60.3, 51.7, "Cairne Bloodhoof, Thunder Bluff" },
     treeH     = { ORG, 52.4, 69.4, "The tree in Orgrimmar" },
+    operatorH = { 1411, 50.0, 13.6, "Wonderform Operator, outside Orgrimmar" },
     hollyH    = { UC, 67.3, 38.0, "Holly Preserver, Undercity" },
     pala      = { TB, 45.8, 64.7, "Innkeeper Pala, Thunder Bluff" },
     snowman   = { 1416, 35.4, 72.5, "Strange Snowman, Alterac Mountains" },
@@ -111,8 +112,7 @@ function build.winter(S, add, one, horde)
     add(horde and "hollyH" or "hollyA", "Use the Holly Preserver with one Deeprock Salt and 5 gold", { t = q.hero, opt = true, need = { items = { { 8150, 1, "Deeprock Salt" } }, gold = 5 }, hide = forty })
     S("New Year", "Only on 31 December and 1 January.")
     local newYear = one.on and ((month == 12 and monthDay == 31) or (month == 1 and monthDay == 1))
-    add(not horde and "operator" or nil, "Accept New Year Celebrations! from a Wonderform Operator (31 December and 1 January)"
-        .. (horde and ". The Horde ones are not on my map yet" or ""), { a = q.year, par = newYear, opt = true })
+    add(horde and "operatorH" or "operator", "Accept New Year Celebrations! from a Wonderform Operator (31 December and 1 January)", { a = q.year, par = newYear, opt = true })
     add(horde and "pala" or "allison", "Turn in New Year Celebrations! to Innkeeper " .. (horde and "Pala" or "Allison"), { t = q.year, opt = true })
 end
 
@@ -129,7 +129,9 @@ function build.faire(S, add, one, horde)
     add(at("kerri"), "Hand in what you collected", { key = "faire:tickets", tab = "tickets", opt = true, done = never,
         count = function() return ns.TicketsReady() .. " tickets ready" end })
     for _, d in ipairs(ns.decks) do
-        add(at("paleo"), "Turn in your " .. d[3] .. " to Professor Paleo", { a = d[1], par = one.on, opt = true, hide = function() return ns.Count(d[2], true) == 0 end })
+        local function without() return ns.Count(d[2], true) == 0 and not ns.QuestOn(d[1]) end
+        add(at("paleo"), "Right-click your " .. d[3] .. " to start its quest", { a = d[1], par = one.on, opt = true, use = d[2], hide = without })
+        add(at("paleo"), "Turn in your " .. d[3] .. " to Professor Paleo", { t = d[1], opt = true, hide = without })
     end
 end
 

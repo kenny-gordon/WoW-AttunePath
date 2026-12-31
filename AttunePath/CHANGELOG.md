@@ -1,8 +1,16 @@
 # Changelog
 
-## Unreleased
+## 1.0.0-beta5
+
+Checked by simulation, not yet in the live game.
 
 - Guides tab: guides above your level are greyed out and say from which level they are meant. You can still open them.
+- Darkmoon Faire: the right amounts for Copper Modulators (5) and Big Black Maces (1), and 100 reputation per hand-in.
+- Darkmoon Faire: a deck stays on the list until you have handed it to Professor Paleo.
+- Winter Veil: the Horde's New Year quest now has a waypoint.
+- Tier 0.5: the shopping list keeps the Seal of Ascension until Lord Valthalak is done.
+- Leveling: in the Dungeons tab, Gnomeregan and Alcaz Prison can now be finished. Versions of one quest are one line.
+- Gold making: the weekly quest opens again after the reset, also when you stay logged in.
 
 ## 1.0.0-beta4
 

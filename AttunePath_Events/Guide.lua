@@ -2,14 +2,14 @@
 local _, ns = ...
 local GOLD, GREY, GREEN = "|cffffd100", "|cff9d9d9d", "|cff40ff40"
 
--- Darkmoon Faire hand-ins, five tiers per person: { quest, item, amount, name }. Each gives 250 reputation too.
+-- Darkmoon Faire hand-ins, five tiers per person: { quest, item, amount, name }. Each gives 100 reputation too.
 local TIERS = { { 1, 1, 500 }, { 10, 4, 1100 }, { 20, 8, 1700 }, { 30, 12, 2500 }, { 40, 20, 5999 } } -- level, tickets, reputation cap
 local handins = {
     { "kerri", "Kerri Hicks (Blacksmithing)", { { 7889, 3240, 10, "Coarse Weightstone" } }, { { 7890, 3486, 7, "Heavy Grinding Stone" } },
-        { { 7891, 3835, 3, "Green Iron Bracers" } }, { { 7892, 7945, 3, "Big Black Mace" } }, { { 7893, 12644, 8, "Dense Grinding Stone" } } },
+        { { 7891, 3835, 3, "Green Iron Bracers" } }, { { 7892, 7945, 1, "Big Black Mace" } }, { { 7893, 12644, 8, "Dense Grinding Stone" } } },
     { "chronos", "Chronos (Leatherworking)", { { 7881, 2309, 3, "Embossed Leather Boots" } }, { { 7882, 2314, 3, "Toughened Leather Armor" } },
         { { 7883, 5739, 3, "Barbaric Harness" } }, { { 7884, 8185, 1, "Turtle Scale Leggings" } }, { { 7885, 15564, 8, "Rugged Armor Kit" } } },
-    { "rinling", "Rinling (Engineering)", { { 7894, 4363, 3, "Copper Modulator" } }, { { 7895, 4375, 7, "Whirring Bronze Gizmo" } },
+    { "rinling", "Rinling (Engineering)", { { 7894, 4363, 5, "Copper Modulator" } }, { { 7895, 4375, 7, "Whirring Bronze Gizmo" } },
         { { 7896, 9313, 36, "Green Firework" } }, { { 7897, 11590, 6, "Mechanical Repair Kit" } }, { { 7898, 15994, 6, "Thorium Widget" } } },
     { "yebb", "Yebb Neblegear (drops from animals)", { { 7899, 5134, 5, "Small Furry Paw" } }, { { 7900, 11407, 5, "Torn Bear Pelt" } },
         { { 7901, 4582, 5, "Soft Bushy Tail" } }, { { 7902, 5117, 5, "Vibrant Plume" } },
@@ -44,7 +44,7 @@ local function faireAt()
 end
 local function drawTickets(list)
     list:Add("You have " .. GOLD .. ns.Count(19182, true) .. "|r tickets, and hand-ins for " .. GOLD .. ns.TicketsReady() .. "|r more in your bags.", 0, nil, "GameFontNormal")
-    list:Add("Hand-ins repeat. Each also gives 250 reputation, and the small ones stop once your reputation is high enough.", 0)
+    list:Add("Hand-ins repeat. Each also gives 100 reputation, and the small ones stop once your reputation is high enough.", 0)
     for _, who in ipairs(handins) do
         list.y = list.y + 6
         list:Add(who[2], 0, { tip = "Click: waypoint", click = function() ns.SetWaypoint({ at = ns.FairePlace(faireAt(), who[1]) }, true) end }, "GameFontNormal")

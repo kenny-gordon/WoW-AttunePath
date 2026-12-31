@@ -4,14 +4,22 @@ local ADDON, ns = ...
 AttunePath = ns
 ns.ICON = "Interface\\Icons\\INV_Jewelry_Talisman_11"
 ns.guides = {}         -- loaded guides by id
-local turnedIn = {}    -- quests handed in this session, before the server flag catches up
+-- Quests handed in this session, before the server flag catches up: until the next weekly reset, when a weekly quest is open again.
+local turnedIn = {}
+local function weeklyReset()
+    local ok, seconds = pcall(function() return C_DateAndTime.GetSecondsUntilWeeklyReset() end)
+    return ok and type(seconds) == "number" and GetServerTime() + seconds or math.huge
+end
 
 local function any(quest, test)
     if type(quest) ~= "table" then return quest ~= nil and test(quest) end
     for _, id in ipairs(quest) do if test(id) then return true end end
     return false
 end
-local function flagged(id) return turnedIn[id] or C_QuestLog.IsQuestFlaggedCompleted(id) or false end
+local function flagged(id)
+    if turnedIn[id] and GetServerTime() < turnedIn[id] then return true end
+    return C_QuestLog.IsQuestFlaggedCompleted(id) or false
+end
 local function onLog(id) return C_QuestLog.IsOnQuest(id) or false end
 local function ready(id) return onLog(id) and C_QuestLog.IsComplete(id) or false end
 function ns.QuestDone(q) return any(q, flagged) end
@@ -651,7 +659,7 @@ events:SetScript("OnEvent", function(_, event, arg)
     elseif event == "PLAYER_LOGIN" then
         start()
     else
-        if event == "QUEST_TURNED_IN" and arg then turnedIn[arg] = true end
+        if event == "QUEST_TURNED_IN" and arg then turnedIn[arg] = weeklyReset() end
         ns.RunEvent(event, arg)
         if event == "PLAYER_LEVEL_UP" and arg == 55 and #ns.SharedPacks() > 0 and ns.guide and ns.guide.id == "level" then
             ns.Print("level 55! The endgame guides can start alongside leveling: /ap together. Back with /ap level.")

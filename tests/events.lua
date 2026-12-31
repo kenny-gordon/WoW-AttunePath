@@ -90,6 +90,17 @@ local function run(faction,class,level,T,guide,pickid)
     check(not stuck,who.." stuck") if on then check(core.state.current==nil,who.." not finished: "..(core.state.current and core.state.current.step.text or "")) end
     STEPS=(STEPS or "").." "..ev1..n
     core.ShowTab("route") flush() check(find("until ") or find("starts "),who.." tracker line")
+    local function step(field,q) for _,v in ipairs(core.state.stops) do for _,r in ipairs(v.steps) do for _,x in ipairs(L(r.step[field] or 0)) do if x==q then return r end end end end end
+    -- the New Year quest giver is on your side of the world
+    if ev1=="winter" then local r=step("a",faction=="Horde" and 8861 or 8860) local p=r and core.Place(r.step) check(p and p[1]==(faction=="Horde" and 1411 or 1426),who.." New Year place") end
+    if ev1=="faire" then
+      if level>=30 then bag[4363]=9 bag[7945]=2 check(ns.TicketsReady()==25,who.." tickets "..ns.TicketsReady()) bag[4363]=nil bag[7945]=nil end -- 5 modulators for 1, a mace for 12
+      -- a deck: using it starts its quest, and the hand-in stays until Paleo has it
+      upd() check(not step("a",7907) and not step("t",7907),who.." no deck, no step")
+      bag[19228]=1 upd() check(step("a",7907) and step("a",7907).can==on and not step("t",7907).can,who.." deck to use")
+      if on then log[7907]=true rdy[7907]=true upd() check(step("a",7907).done and step("t",7907).can and not step("t",7907).done,who.." deck to hand in") log[7907]=nil rdy[7907]=nil end
+      bag[19228]=nil upd() check(not step("t",7907),who.." deck gone")
+    end
   else
     core.ShowTab("route") flush() check(find("Gold:"),who.." tracker")
     if level==60 then
@@ -98,6 +109,9 @@ local function run(faction,class,level,T,guide,pickid)
         check(core.state.current.step.t,who.." turn in "..core.state.current.step.text) core.ShowTab("golddungeons") flush() check(find(w[3][1][2]),who.." weekly list") log[w[1]]=nil rdy[w[1]]=nil flag[w[1]]=true upd() check(not core.state.current.step.a,who.." weekly done") flag[w[1]]=nil for i=1,3 do bag[w[3][i][1]]=0 end end
       upd() core.ToggleSkip(core.state.current.step) flush() check(core.state.current.step.key=="gold:farm",who.." skipped week") clock=clock+700000 upd() check(core.state.current.step.a,who.." tick expired") core.ToggleSkip(core.state.current.step) flush()
     end
+    if level==60 then -- handed in this session: done at once, open again after the weekly reset
+      flag[96087]=nil ev.s_OnEvent(ev,"QUEST_TURNED_IN",96087) upd() check(core.QuestDone(96087),who.." weekly just handed in")
+      clock=clock+700000 upd() check(not core.QuestDone(96087) and core.state.current.step.a,who.." weekly open after the reset") end
     flag[96087]=level==60 or nil upd() check(core.state.current.step.key=="gold:farm",who.." farm "..core.state.current.step.text)
     known[17187]=true upd() check(core.state.current.step.key=="gold:transmute",who.." transmute shows")
     local gf for _,f in ipairs(frames) do if f~=ev and f.s_OnEvent then gf=f end end gf.s_OnEvent(gf,"UNIT_SPELLCAST_SUCCEEDED","player","x",17187) flush() check(core.state.current.step.key=="gold:farm",who.." cooldown runs")

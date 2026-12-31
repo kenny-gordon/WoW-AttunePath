@@ -6,9 +6,9 @@
 
 **License:** GNU General Public License version 3 (GPLv3)
 
-**File:** `AttunePath-1.0.0-beta4.zip`, release type **Beta**, game version **WoW: Forever (1.60.1)**
+**File:** `AttunePath-1.0.0-beta5.zip`, release type **Beta**, game version **WoW: Forever (1.60.1)**
 
-**Changelog:** paste the 1.0.0-beta4 part of `AttunePath/CHANGELOG.md`
+**Changelog:** paste the 1.0.0-beta5 part of `AttunePath/CHANGELOG.md`
 
 **Logo:** `logo.png` (400 x 400)
 

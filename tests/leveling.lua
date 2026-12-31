@@ -118,6 +118,19 @@ local R={{1,"Alliance"},{3,"Alliance"},{4,"Alliance"},{7,"Alliance"},{95,"Allian
 local pick=arg[3] for i,r in ipairs(R) do if true then
  for j,c in ipairs{{1,0.03},{1,0.10},{1,0},{23,0.03},{35,0.03},{47,0.03}} do if ((i-1)*6+j)%24==tonumber(pick) and fails<25 then run(r[1],r[2],c[1],c[2]) end end end end
 if pick=="start" then
+  -- the dungeon list: versions of one quest are one line, and doing one of them finishes the dungeon
+  for f,race in pairs{Horde=2,Alliance=1} do for _,d in ipairs{{"Gnomeregan",30,"The Sparklematic 5200!",{2951,2952,4601,4602,4605,4606},4602},{"Alcaz Prison",48,"State Secrets",{96376,96377,96379},96379}} do
+    run(race,f,d[2],0,nil,function(ns,env,who,frames,flush)
+      local open={} for _,q in ipairs(d[4]) do open[q]=true end open[d[5]]=nil
+      env.C_QuestLog.IsQuestFlaggedCompleted=function(q) return not open[q] end
+      ns.Activate("level") flush() ns.ShowTab("dungeons") flush()
+      local lines,done=0,false for _,w in ipairs(frames) do local t=w.label and w.shown~=false and tostring(w.label.text) or ""
+        if t:find(d[3],1,true) then lines=lines+1 end if t:find("ff6f9f6f"..d[1],1,true) then done=true end end
+      check(lines==1,who.." "..d[3].." on "..lines.." lines") check(done,who.." "..d[1].." finished") end) end end
+  -- Upper Blackrock Spire is needed until Lord Valthalak is done
+  run(2,"Horde",60,0,nil,function(ns,env,who,_,flush) local flags={[8961]=true} env.C_QuestLog.IsQuestFlaggedCompleted=function(q) return flags[q] or false end
+    ns.Activate("t05") flush() local function seal() for _,l in ipairs(ns.guides.t05.also()) do if l[2]:find("Seal of Ascension") then return l[1] end end end
+    check(seal()==false,who.." seal still needed") flags[8995]=true check(seal()==true,who.." seal done") end)
   local function opens(level,saved,want,label) local db
     run(5,"Horde",level,0,saved,function(ns,env,who) db=ns.db check(ns.guide and ns.guide.id==want,label.." at "..level.." opens "..tostring(ns.guide and ns.guide.id).." instead of "..want) end) return db end
   for _,l in ipairs{1,30,54,55,60} do local low=l<55 and "level" or "together"

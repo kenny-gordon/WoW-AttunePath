@@ -28,7 +28,7 @@ local function also()
     return {
         { not needsRep(), "Honored with the Argent Dawn, for the Hallowed Brazier (see the Reputation guide)" },
         { ns.QuestDone(8924), "Spare Goblin Rocket Fuel for the Distiller (you are given 8)" },
-        { ns.QuestDone(8961), "Seal of Ascension on one person in the group, to open Upper Blackrock Spire" },
+        { ns.QuestDone(8995), "Seal of Ascension on one person in the group, to open Upper Blackrock Spire" },
     }
 end
 

@@ -2,7 +2,7 @@
 ## Title: AttunePath: Onyxia attunement
 ## Notes: The full chain to the Drakefire Amulet, which lets you into Onyxia's Lair.
 ## Author: Metalbullz
-## Version: 1.0.0-beta4
+## Version: 1.0.0-beta5
 ## X-License: GPL-3.0
 ## Category: Quests
 ## IconTexture: Interface\Icons\INV_Jewelry_Talisman_11

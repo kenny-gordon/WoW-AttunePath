@@ -246,16 +246,24 @@ local function placeRow(place) -- { map, x, y, name }
         click = function() ns.SetWaypoint({ at = place }, true) end }
 end
 
+-- Versions of one quest. You can only do one of them, so they are one line.
+local versions = {}
+for _, group in ipairs({ { 2951, 4601, 4602, 2952, 4605, 4606 }, { 96376, 96377, 96379 } }) do
+    for _, id in ipairs(group) do versions[id] = group end
+end
+
 local function drawDungeons(list)
     list:Add("Dungeon quests pay far more than the kills, so go once with every quest in hand and rarely repeat. "
         .. "Bring the quests marked with the most XP first. Click a line for a waypoint.", 0)
     list.y = list.y + 6
     for _, d in ipairs(ns.dungeons) do
-        local rows, left = {}, 0
+        local rows, left, listed = {}, 0, {}
         for _, q in ipairs(d[7]) do
-            if not q[5] or q[5] == ns.faction then
+            local group = versions[q[1]] or q[1]
+            if (not q[5] or q[5] == ns.faction) and not listed[group] then
+                listed[group] = true
                 rows[#rows + 1] = q
-                if not ns.QuestDone(q[1]) then left = left + 1 end
+                if not ns.QuestDone(group) then left = left + 1 end
             end
         end
         if #rows > 0 then
@@ -265,7 +273,7 @@ local function drawDungeons(list)
                 placeRow({ d[4], d[5], d[6], d[1] .. " entrance" }), "GameFontNormal")
             if fits then
                 for _, q in ipairs(rows) do
-                    local done = ns.QuestDone(q[1])
+                    local done = ns.QuestDone(versions[q[1]] or q[1])
                     local place = q[6]
                     list:Add(("%s%s%s%s%s"):format(done and ns.TICK or ns.OPEN, q[2],
                         q[4] and ("  |cffffd100" .. comma(q[4]) .. " XP|r") or "",
