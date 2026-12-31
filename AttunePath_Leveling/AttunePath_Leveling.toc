@@ -2,7 +2,7 @@
 ## Title: AttunePath: Leveling 1-60
 ## Notes: A fast route for every race, built from the quests with the best XP for the time they take. Picks up at your level.
 ## Author: Metalbullz
-## Version: 1.0.0-beta2
+## Version: 1.0.0-beta3
 ## Category: Quests
 ## IconTexture: Interface\Icons\Spell_Holy_BorrowedTime
 ## X-Credits: Route calculated from QuestieDB data (GPL-3.0)

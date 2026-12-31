@@ -1,6 +1,6 @@
 # Changelog
 
-## Next version
+## 1.0.0-beta3
 
 Checked by simulation, not yet in the live game. Restart the game after updating: there are new files.
 

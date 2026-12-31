@@ -2,7 +2,7 @@
 ## Title: AttunePath: Reputation
 ## Notes: Pick a faction and a standing. Plans the quests, hand-ins and runs that get you there.
 ## Author: Metalbullz
-## Version: 1.0.0-beta2
+## Version: 1.0.0-beta3
 ## X-License: GPL-3.0
 ## Category: Quests
 ## IconTexture: Interface\Icons\INV_Jewelry_Talisman_07

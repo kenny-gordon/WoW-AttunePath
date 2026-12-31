@@ -2,7 +2,7 @@
 ## Title: AttunePath: Gold making
 ## Notes: Weekly gold quest, profession cooldowns, quests that pay gold, timed farms, and what to sell, with a gold goal.
 ## Author: Metalbullz
-## Version: 1.0.0-beta2
+## Version: 1.0.0-beta3
 ## Category: Quests
 ## IconTexture: Interface\Icons\INV_Misc_Coin_02
 ## X-Credits: Quest data from QuestieDB (GPL-3.0). See CREDITS.md in the AttunePath folder for the farm and price sources
