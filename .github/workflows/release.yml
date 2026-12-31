@@ -1,0 +1,62 @@
+# Publishing a GitHub release (a pre-release too) builds the zip, attaches it, and sends it to CurseForge.
+# Without the secret CF_API_TOKEN and the variable CF_PROJECT_ID it only builds. See release/before-you-upload.md.
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write # to attach the zip and note the CurseForge file
+
+concurrency:
+  group: release-${{ github.event.release.tag_name }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+      GH_TOKEN: ${{ github.token }}
+      CF_PROJECT_ID: ${{ vars.CF_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ github.event.release.tag_name }}
+          persist-credentials: false
+
+      - name: Build
+        run: node release/publish.mjs build "$TAG"
+
+      - name: Attach the zip to the release
+        run: gh release upload "$TAG" dist/*.zip --clobber
+
+      - name: Is CurseForge set up, and not done yet?
+        id: curse
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: |
+          gh release view "$TAG" --json body --jq .body > dist/notes.md
+          if [ -z "$CF_API_TOKEN" ] || [ -z "$CF_PROJECT_ID" ]; then
+            echo "::warning::Not sent to CurseForge: CF_API_TOKEN or CF_PROJECT_ID is not set."
+          elif grep -q '^CurseForge file: ' dist/notes.md; then
+            echo "::warning::Not sent to CurseForge: the release notes say it is there already."
+          else
+            echo "go=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Send to CurseForge
+        id: upload
+        if: steps.curse.outputs.go == 'yes'
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: node release/publish.mjs upload "$TAG"
+
+      - name: Note it in the release, so it is never sent twice
+        if: steps.upload.outputs.file
+        env:
+          FILE: ${{ steps.upload.outputs.file }}
+        run: |
+          printf '\n\nCurseForge file: %s\n' "$FILE" >> dist/notes.md
+          gh release edit "$TAG" --notes-file dist/notes.md

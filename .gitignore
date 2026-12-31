@@ -2,3 +2,4 @@
 release/*.zip
 # Old look, and other players' names are visible
 release/screenshots/
+dist/
