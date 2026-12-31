@@ -70,8 +70,8 @@ function ns.BuildRoute(faction, class)
             .. "Above and Beyond.")
         T("anthion", "Use the Ghost Revealer at the main gate. Turn in to Anthion, accept Dead Man's Plea",
             { t = horde and 8930 or 8929, a = 8945, use = 22115, bring = { items = mats(8947) } })
-        T("anthion", "Undead side: kill Baron Rivendare within 45 minutes of opening the gate", { o = 8945 })
-        T("anthion", "Talk to Ysida in the Baron's room before you leave: turn in, accept Proof of Life",
+        T("anthion", "Undead side: kill Baron Rivendare within 45 minutes of opening the Gauntlet Gate. The clock is beside the tracker", { o = 8945 })
+        T("anthion", "Free Ysida (+150 Argent Dawn), then talk to her before you leave: turn in (+400), accept Proof of Life",
             { t = 8945, a = 8946 })
         T("anthion", "Anthion: turn in Proof of Life, accept Strange Request", { t = 8946, a = 8947 })
         T("anthion", "Anthion: hand over the leather, cloth, bars and hides, accept Old Friend", { t = 8947, a = 8948,

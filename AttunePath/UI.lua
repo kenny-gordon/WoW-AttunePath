@@ -30,6 +30,7 @@ local function panel(frame, alpha)
     frame:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
     shade(frame, alpha)
 end
+ns.Panel = panel
 -- A flat button. b:Caption(text) sets its text, b:Light(on) marks it as chosen.
 local function button(parent, width, height, onClick, left)
     local b = CreateFrame("Button", nil, parent)
@@ -760,6 +761,8 @@ local function drawOptions(list)
     switch("Hide the tracker in combat", db.calm, "It comes back when the fight is over.", function() ns.SetOption("calm", not db.calm or nil) end)
     switch("Quest item buttons", not db.noItems, "Beside the tracker, for steps where you have to use an item. You can set keys for them too.",
         function() ns.SetOption("noItems", not db.noItems or nil) end)
+    switch("Baron clock", not db.noClock, "Counts down the 45 minutes in Stratholme, beside the tracker. It starts when the Gauntlet Gate opens. "
+        .. "If it does not, type /ap baron.", function() ns.SetOption("noClock", not db.noClock or nil) end)
     percent("Tracker size", db.scale or 1, function(step) ns.SetScale((db.scale or 1) + step) end)
     percent("Tracker background", db.alpha or 0.8, function(step)
         db.alpha = math.floor(math.max(0, math.min(1, (db.alpha or 0.8) + step * 2)) * 100 + 0.5) / 100
@@ -891,5 +894,6 @@ function ns.UpdateUI()
     if not hud then return end
     if ns.guide and ns.state then drawHUD(ns.state) else hud:Hide() end
     ns.UpdateItems()
+    ns.DrawClock()
     drawWindow(ns.state)
 end

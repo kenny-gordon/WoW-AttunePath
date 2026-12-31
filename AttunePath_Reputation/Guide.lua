@@ -131,39 +131,16 @@ local function canAccept(s)
     return not quest[7] or ns.QuestDone(quest[7])
 end
 
--- Measures what a dungeon run was really worth, bonuses included.
-local function trackRun()
-    local data = active and C_Reputation.GetFactionDataByID(active)
-    if not data or not data.currentStanding then return end
-    local name, kind, _, _, _, _, _, id = GetInstanceInfo()
-    local inside = (kind == "party" or kind == "raid") and id
-    if not inside and UnitIsDeadOrGhost("player") then return end -- running back after a death
-    local run = ns.db.run
-    if run and (run.id ~= inside or run.faction ~= active) then
-        local gained = data.currentStanding - run.rep
-        if gained > 0 and run.faction == active then
-            ns.db.lastRun = { name = run.name, rep = gained, faction = active }
-            if data.currentStanding < ns.target then
-                ns.Print(("+%d %s from %s. About %d more like that to %s."):format(gained, ns.faction_by[active].name, run.name,
-                    math.ceil((ns.target - data.currentStanding) / gained), ns.StandingName(ns.target)))
-            end
-        end
-        ns.db.run = nil
-    end
-    if inside and not ns.db.run then ns.db.run = { id = inside, name = name, rep = data.currentStanding, faction = active } end
-end
-local function lastRun()
-    local last = ns.db.lastRun
-    return last and (last.faction or ARGENT) == active and last or nil -- beta1 only measured the Argent Dawn
-end
+-- The last run and what a normal one gives. The core measures them, whichever guide is on.
+local function lastRun() return ns.LastRun(active, ns.RepWith(active) >= 21000) end
 
 -- "about 3 more runs like your last one" or "about 46 hand-ins"
 local function amount(one)
     local way, rep, units = one[1], one[2], one[3]
     if units and not (way[4] == "run" and lastRun()) then return ("about %s %s%s"):format(thousands(units), way[4], units == 1 and "" or way[4] == "boss" and "es" or "s")
         .. (way[7] and ", " .. way[7] or "") end
-    local last = lastRun()
-    return last and ("about %d runs like your last one"):format(math.ceil(rep / last.rep)) or "dungeon runs: your first one shows how many"
+    local last, usual, count = lastRun()
+    return last and ("about %d runs like your last %s"):format(math.ceil(rep / usual), count > 1 and count or "one") or "dungeon runs: your first one shows how many"
 end
 
 -- Pages ----------------------------------------------------------------------------------------------------
@@ -259,8 +236,9 @@ local function drawWays(list)
     if none(list) then return end
     local f = ns.faction_by[active]
     list:Add(f.name .. ": " .. GOLD .. ns.Standing(active) .. "|r", 0)
-    local last = lastRun()
-    if last then list:Add(("Last run: %s+%d|r from %s"):format(GOLD, last.rep, last.name), 0) end
+    local last, usual, count = lastRun()
+    if last then list:Add(("Last run: %s+%d|r from %s%s"):format(GOLD, last.rep, last.name,
+        count > 1 and (". A normal one gives you %s+%d|r"):format(GOLD, usual) or ""), 0) end
     list.y = list.y + 8
     list:Add("How to get there fast", 0, nil, "GameFontNormal")
     for _, line in ipairs(f.tips) do list:Add("- " .. line, 0) end
@@ -336,7 +314,12 @@ ns.RegisterGuide({
     begin = makePlan,
     hidden = hidden,
     canAccept = canAccept,
-    event = function(event) if event == "PLAYER_ENTERING_WORLD" then trackRun() end end,
+    ran = function(faction)
+        local left = ns.target - ns.RepWith(faction)
+        local _, usual = lastRun()
+        if faction ~= active or left <= 0 or not usual then return end
+        return ("About %d more like your usual run to %s."):format(math.ceil(left / usual), ns.StandingName(ns.target))
+    end,
     finished = function()
         if not active then return "Your guides need no more reputation. Pick a faction in the Overview to earn one anyway." end
         local plan = ns.plan

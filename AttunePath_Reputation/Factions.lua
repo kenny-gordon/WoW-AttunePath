@@ -48,8 +48,8 @@ ns.factions = {
             .. "enchants.",
         skip = "Not doing the Tier 0.5 set? Then nothing in these guides needs it.",
         fill = {
-            { NEUTRAL, REVERED, nil, "run", "Run Stratholme or Scholomance wearing the Argent Dawn Commission, and hand in your "
-                .. "Scourgestones", "stratholme" },
+            { NEUTRAL, REVERED, 900, "run", "Run Stratholme or Scholomance wearing the Argent Dawn Commission, and hand in your "
+                .. "Scourgestones", "stratholme", "if each is a full Undead side with Ysida saved" },
             { REVERED, EXALTED, nil, "run", "Kill dungeon bosses in Stratholme and Scholomance, and hand in your Scourgestones",
                 "stratholme" },
         },
@@ -63,6 +63,8 @@ ns.factions = {
         tips = {
             "Wear the Argent Dawn Commission for every undead kill: no trinket, no Scourgestones.",
             "Stratholme Undead side and Scholomance: about 5 per trash kill, 25 per boss, 50 for the Baron and Ras Frostwhisper.",
+            "Save Ysida every time: beat the Baron's 45 minutes and freeing her pays +150, also after the quest. A full run gives "
+                .. "about 900 to 1,000 that way. The clock beside the tracker starts at the Gauntlet Gate.",
             "Each stone hand-in gives a Valor Token. Use it for another 25; the amounts below count both.",
             "Outdoor undead stop paying long before the dungeons do, so do not grind them.",
             "Want Revered or Exalted? Save your stones until the dungeon trash stops paying. For Honored, hand them in as you go.",

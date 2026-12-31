@@ -11,6 +11,12 @@ Checked by simulation, not yet in the live game. Restart the game after updating
   faction, the Azeroth Commerce Authority or Durotar Supply and Logistics. Factions of the other side are not shown.
 - For the supply faction, Ways to earn lists the Craftsman's Writs in your quest log and the best stops for the rest. The
   waypoint goes to the next customer.
+- Baron clock: in Stratholme a countdown beside the tracker shows how much of the 45 minutes is left to save Ysida. It starts when
+  the Gauntlet Gate opens and goes on through deaths and reloads. /ap baron starts or stops it by hand, and the Options have a
+  switch for it.
+- Freeing Ysida pays +150 Argent Dawn on every run, not only for the quest. The guides say so now, and plan with real numbers.
+- Fixed: what a dungeon run gives in reputation was only measured with the Reputation guide on. Now it always is. The guide counts
+  with your usual run, so one that fell apart does not spoil the estimate.
 - Fixed: a few reputation quests with more than one quest before them could show as ready too early or too late.
 
 ## 1.0.0-beta2

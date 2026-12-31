@@ -645,6 +645,7 @@ events:SetScript("OnEvent", function(_, event, arg)
         start()
     else
         if event == "QUEST_TURNED_IN" and arg then turnedIn[arg] = true end
+        ns.RunEvent(event, arg)
         if event == "PLAYER_LEVEL_UP" and arg == 55 and #ns.SharedPacks() > 0 and ns.guide and ns.guide.id == "level" then
             ns.Print("level 55! The endgame guides can start alongside leveling: /ap together. Back with /ap level.")
         end
@@ -692,6 +693,7 @@ local function command(text, again)
         ns.SetOption("hud", not ns.db.hud)
         ns.Print("tracker " .. (ns.db.hud and "shown." or "hidden. /ap hud or the Options tab brings it back."))
         return
+    elseif text == "baron" then ns.ToggleClock() return
     elseif text == "way" then ns.SetWaypoint(ns.state and ns.state.current and ns.state.current.step, true) return
     elseif text == "auto" then
         ns.SetOption("auto", not ns.db.auto)
@@ -730,7 +732,7 @@ local function command(text, again)
     if available(TOGETHER) then names[1] = TOGETHER end
     for _, other in ipairs(ns.Packs()) do names[#names + 1] = other.id end
     ns.Print("/ap opens the guide. /ap options has the settings. /ap guides lists the guides" .. (#names > 0 and " (/ap " .. table.concat(names, ", /ap ") .. ")"
-        or "") .. ". Also: hud, way, auto, lock, scale 0.8, reset")
+        or "") .. ". Also: hud, way, auto, lock, scale 0.8, baron, reset")
 end
 SLASH_ATTUNEPATH1, SLASH_ATTUNEPATH2 = "/ap", "/attunepath"
 SlashCmdList.ATTUNEPATH = function(text)
