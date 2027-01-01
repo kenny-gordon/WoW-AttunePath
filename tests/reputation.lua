@@ -99,7 +99,9 @@ local function run(faction,guide,fac,target,start,level)
         local use=type(s.use)=="table" and s.use[1] or s.use local special=not use and s.o if use then bag[use]=1 end if special then env.SPECIAL[s.o]=77 bag[77]=2 end
         core.Refresh() flush() if core.state.current.step==s and (use or special) then local b=rawget(env,"AttunePathItem1") check(b and b.shown~=false and b.at.item1=="item:"..(use or 77),who.." button "..s.text)
           env.FIGHT=true core.SetFighting(true) flush() env.FIGHT=false core.SetFighting(false) flush() check(b.shown~=false,who.." button after the fight")
-          core.db.calm=true core.Refresh() flush() check(b.driver=="[combat] hide; show",who.." calm") core.db.calm=nil core.SetOption("noItems",true) flush() check(b.shown==false,who.." buttons off") core.SetOption("noItems",nil) flush() check(b.shown~=false,who.." buttons on") BUT=(BUT or 0)+1 end
+          core.db.calm=true core.Refresh() flush() check(b.driver=="[combat] hide; show",who.." calm") core.db.calm=nil core.SetOption("noItems",true) flush() check(b.shown==false,who.." buttons off") core.SetOption("noItems",nil) flush() check(b.shown~=false,who.." buttons on")
+          local real=env.GetInstanceInfo env.GetInstanceInfo=function() return "WSG","pvp",0,0,0,0,0,489 end core.EnterWorld() check(b.shown==false,who.." button in a battleground") core.ToggleTracker() check(b.shown~=false,who.." button with the key")
+          env.FIGHT=true core.ToggleTracker() env.FIGHT=false core.UpdateUI() check(b.shown==false,who.." button after a fight there") env.GetInstanceInfo=real core.EnterWorld() check(b.shown~=false,who.." button back") BUT=(BUT or 0)+1 end
         if use then bag[use]=nil end bag[77]=nil env.SPECIAL={} 
         if s.fill then break elseif s.reach then reps[id]=s.reach elseif s.o then rdy[s.o]=true else for _,q in ipairs(L(s.t)) do log[q]=nil rdy[q]=nil flag[q]=true end if s.a then log[L(s.a)[1]]=true end end core.Refresh() flush() end end
     OUT=OUT or {} OUT[#OUT+1]=("%-46s steps %3d quests %2d"):format(who,n,done)

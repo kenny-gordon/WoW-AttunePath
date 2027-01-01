@@ -1,5 +1,5 @@
 -- Plays the leveling route to 60. Part 0-24: race, starting level and how much is earned from kills.
--- Part start: which guide a character opens on, new or with settings of an older version.
+-- Part start: which guide a character opens on, new or with settings of an older version. Parts class1-3: the class quests of every class.
 local dir,S=arg[1],arg[2]
 math.randomseed(1) -- the same every time
 local RAW={} for i,q in pairs(dofile(S.."/data/quests.lua")) do RAW[i]={req=q[1],race=q[2],all=q[3],any=q[4],class=q[6],l=q.l,xp=q.xp,ex=q.ex or {},bad=q.bad} end
@@ -7,9 +7,9 @@ local NEED={400,900,1400,2100,2800,3600,4500,5400,6500,7600,8800,10100,11400,129
 local fails,checks=0,0
 local function check(c,m) checks=checks+1 if not c then fails=fails+1 if fails<25 then print("FAIL",m) end end return c end
 local BIT={[1]=1,[2]=2,[3]=4,[4]=8,[5]=16,[6]=32,[7]=64,[8]=128,[95]=1<<32,[96]=1<<33,[44]=2}
-local function run(race,faction,start,killf,saved,probe)
+local function run(race,faction,start,killf,saved,probe,klass)
   local who=race.."/"..faction.."/from"..start.."/kills"..killf
-  local class="WARRIOR" local P={level=start,xp=0,map=1429} local part={} local q0 local clock=0
+  local class=klass or "WARRIOR" local P={level=start,xp=0,map=1429} local part={} local q0 local clock=0
   local function OBJ(id) local r={} for i,o in ipairs(q0[id] and q0[id][7] or {}) do local f=part[id.."."..i] or false r[i]={text=(o[2] or "thing").." slain: "..(f and "3/3" or "1/3"),finished=f} end return r end
   local log,flag,rdy,bag={}, {}, {}, {}
   local wayCalls,shown=0,{}
@@ -151,6 +151,58 @@ if pick=="start" then
       ns.ShowTab("guides") flush() check(not tostring(card("Onyxia attunement").label.text):find("7f7f7f"),"showing now is not grey at "..l) end)
     db=opens(l,{chains="both"},low,"twice") opens(l,db,low,"second login")
   end
+end
+local third=tonumber(pick:match("^class(%d)$"))
+if third then
+  local CLASS={WARRIOR=1,PALADIN=2,HUNTER=4,ROGUE=8,PRIEST=16,SHAMAN=64,MAGE=128,WARLOCK=256,DRUID=1024}
+  local SPOTS=dofile(S.."/data/places.lua")
+  -- places the database has in another zone or not at all: inside a dungeon, a tome in your bags, a spirit you call yourself
+  local OWN={[79946]=true,[79963]=true,[79970]=true,[94503]=true,[94505]=true}
+  -- a character with a quest log of its own: go(level) does every class quest step that can be done and gives what was done
+  local function player(ns,env,flags,flush) local me={log={},rdy={},level=1,order={}}
+    env.C_QuestLog.IsQuestFlaggedCompleted=function(q) return flags[q] or false end env.C_QuestLog.IsOnQuest=function(q) return me.log[q] or false end
+    env.C_QuestLog.IsComplete=function(q) return me.rdy[q] or false end env.C_QuestLog.GetQuestObjectives=function() return {} end env.UnitLevel=function() return me.level end
+    function me.rows(open) local r={} ns.Refresh() flush() for _,v in ipairs(ns.state.stops) do if v.stop.class then for _,row in ipairs(v.steps) do if not open or not row.done then r[#r+1]=row end end end end return r end
+    function me.titles() local t={} for _,row in ipairs(me.rows(true)) do t[row.view.stop.class]=true end return t end
+    return me end
+  local met,quests={},0
+  for i,r in ipairs(R) do if i%3+1==third then for class,bit in pairs(CLASS) do run(r[1],r[2],1,0,nil,function(ns,env,who,_,flush)
+    who=class.." "..who ns.Activate("level") flush() local flags={} local me=player(ns,env,flags,flush) local got={}
+    for _,level in ipairs{1,4,5,10,12,14,15,16,18,20,22,26,30,31,35,40} do me.level=level local n=0
+      while true do local now for _,row in ipairs(me.rows()) do check(row.step.opt and row.view.extra,who.." class quests are optional") if row.can and not now then now=row end end
+        if not now then break end n=n+1 if n>200 then check(false,who.." stuck at "..now.step.text) break end
+        local s=now.step local id=s.quest local raw=RAW[id] check(#s.text>5 and not s.text:find("nil") and s.at[4],who.." text "..id)
+        if s.a then quests=quests+1 met[id]=true check(raw and not raw.bad,who.." not in this game "..id) check(raw.class==bit,who.." class of "..id) check(raw.race==0 or raw.race&BIT[r[1]]~=0,who.." race of "..id)
+          check(level>=raw.req,who.." level of "..id) if type(s.a)=="number" then local ok=#raw.any==0 for _,p in ipairs(raw.any) do ok=ok or flags[p] end for _,p in ipairs(raw.all) do ok=ok and flags[p] end check(ok,who.." needs another quest before "..id)
+            for _,e in ipairs(raw.ex) do check(not flags[e] and not me.log[e],who.." exclusive "..id) end end
+          check(not flags[id] and not me.log[id],who.." twice "..id) me.log[id]=true local more=false for _,x in ipairs(now.view.stop.steps) do more=more or x.o==id end if not more then me.rdy[id]=true end
+        elseif s.o then check(me.log[id],who.." objective without quest") me.rdy[id]=true
+        else check(me.rdy[id],who.." hand in not ready "..id) me.log[id],me.rdy[id]=nil,nil flags[id]=true got[now.view.stop.class]=true end
+        if not s.o and not OWN[id] and not s.at[4]:find("in your bags") then local spots=SPOTS[id] and SPOTS[id][s.a and "a" or "t"] or {} local ok=false
+          for i=1,#spots,3 do ok=ok or spots[i]==s.at[1] and math.abs(spots[i+1]-s.at[2])<.1 and math.abs(spots[i+2]-s.at[3])<.1 end check(ok,who.." place of "..id.." "..s.text) end
+      end end
+    check(next(me.log)==nil,who.." quests left on log")
+    for _,row in ipairs(me.rows(true)) do check(false,who.." never done: "..row.step.text) break end
+    for _,chain in ipairs(ns.guides.level and ns.route or {}) do if chain.class then check(got[chain.class],who.." has "..chain.class) end end end,class) end end end
+  local all=0 for id in pairs(met) do all=all+1 end print(all.." class quests, "..quests.." times accepted")
+  -- characters in the middle of it: race, side, class, level, quests done, what is still open, what is not
+  if third==1 then for _,c in ipairs{
+    {2,"Horde","HUNTER",19,{6062,6083,6082,6081},{},{"Your pet"}}, {2,"Horde","HUNTER",19,{6081},{},{"Your pet"}}, {2,"Horde","HUNTER",19,{},{"Your pet"},{}},
+    {5,"Horde","PRIEST",30,{},{"Touch of Weakness","Dark Sacrifice"},{"A robe","Hex of Weakness"}}, {5,"Horde","PRIEST",30,{5663,5646},{},{"Touch of Weakness","Dark Sacrifice"}},
+    {5,"Horde","PALADIN",25,{},{"Redemption","Wolfsbane","The Moonsilver Blade","Riding and your warhorse"},{"Cloak of the Divine Storm"}},
+    {1,"Alliance","PALADIN",25,{1788},{"Sense Undead and Verigan's Fist","Cloak of the Divine Storm"},{"Redemption","Wolfsbane"}}, {5,"Horde","PALADIN",45,{},{"Redemption"},{"Wolfsbane","The Moonsilver Blade"}},
+    {8,"Horde","SHAMAN",22,{1518,1527},{"Water totem","Air totem"},{"Earth totem","Fire totem"}}, {3,"Alliance","SHAMAN",60,{},{"Earth totem","Fire totem","Water totem","Air totem"},{}},
+    {4,"Alliance","DRUID",20,{6001},{"Cat Form","Aquatic Form"},{"Bear Form"}}, {2,"Horde","WARRIOR",60,{},{"Berserker Stance"},{"Whirlwind weapon","Brutal Armor"}}} do
+    run(c[1],c[2],c[4],0,nil,function(ns,env,who,frames,flush) who=c[3].." "..who ns.Activate("level") flush() local flags={} for _,q in ipairs(c[5]) do flags[q]=true end
+      local me=player(ns,env,flags,flush) me.level=c[4] local open=me.titles()
+      for _,t in ipairs(c[6]) do check(open[t],who.." shows "..t) end for _,t in ipairs(c[7]) do check(not open[t],who.." still shows "..t) end
+      if #c[6]==0 then check(next(open)==nil,who.." has nothing left") end
+      -- skipping one takes the rest of its chain away; the tracker says what is ready
+      local first for _,row in ipairs(me.rows(true)) do if row.can and not row.view.stop.gear then first=first or row end end
+      local function line() ns.UpdateUI() for _,f in ipairs(frames) do local t=f.label and f.shown~=false and tostring(f.label.text) or "" if t:find("Class quest:|r",1,true) then return true end end return false end
+      local own=ns.state.current~=nil and first~=nil if own then check(line(),who.." tracker line") end if not first then check(not line(),who.." no tracker line") end
+      if first then ns.ToggleSkip(first.step) flush() for _,row in ipairs(me.rows(true)) do check(row.view.stop.class~=first.view.stop.class,who.." skipped chain goes") end end
+    end,c[3]) end end
 end
 if pick=="24" then run(44,"Horde",1,0.03) end
 print(checks.." checks, "..fails.." failures") os.exit(true,true)

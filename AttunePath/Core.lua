@@ -661,6 +661,7 @@ events:SetScript("OnEvent", function(_, event, arg)
     else
         if event == "QUEST_TURNED_IN" and arg then turnedIn[arg] = weeklyReset() end
         ns.RunEvent(event, arg)
+        if event == "PLAYER_ENTERING_WORLD" then ns.EnterWorld() end
         if event == "PLAYER_LEVEL_UP" and arg == 55 and #ns.SharedPacks() > 0 and ns.guide and ns.guide.id == "level" then
             ns.Print("level 55! The endgame guides can start alongside leveling: /ap together. Back with /ap level.")
         end
@@ -705,8 +706,7 @@ local function command(text, again)
         return
     end
     if text == "hud" then
-        ns.SetOption("hud", not ns.db.hud)
-        ns.Print("tracker " .. (ns.db.hud and "shown." or "hidden. /ap hud or the Options tab brings it back."))
+        ns.Print("tracker " .. ns.ToggleTracker())
         return
     elseif text == "baron" then ns.ToggleClock() return
     elseif text == "way" then ns.SetWaypoint(ns.state and ns.state.current and ns.state.current.step, true) return
@@ -758,7 +758,7 @@ end
 function AttunePath_OnCompartmentClick(_, mouse)
     if not ns.faction then return end
     if type(mouse) == "table" then mouse = mouse.buttonName end
-    if mouse == "RightButton" then ns.SetOption("hud", not ns.db.hud) else ns.ToggleWindow() end
+    if mouse == "RightButton" then ns.ToggleTracker() else ns.ToggleWindow() end
 end
 function AttunePath_OnCompartmentEnter(_, frame)
     if not ns.faction or type(frame) ~= "table" then return end
@@ -785,6 +785,6 @@ BINDING_NAME_ATTUNEPATH_WAYPOINT = "Waypoint to the current step"
 function AttunePath_OnKey(what)
     if not ns.faction then return end
     if what == "window" then ns.ToggleWindow()
-    elseif what == "tracker" then ns.SetOption("hud", not ns.db.hud)
+    elseif what == "tracker" then ns.ToggleTracker()
     else ns.SetWaypoint(ns.state and ns.state.current and ns.state.current.step, true) end
 end

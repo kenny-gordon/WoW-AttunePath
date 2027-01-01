@@ -2,7 +2,7 @@
 ## Title: AttunePath: Tier 0.5 set
 ## Notes: Upgrades the dungeon set. With shopping list and set pieces.
 ## Author: Metalbullz
-## Version: 1.0.0-beta5
+## Version: 1.0.0-beta6
 ## X-License: GPL-3.0
 ## Category: Quests
 ## IconTexture: Interface\Icons\INV_Chest_Plate16

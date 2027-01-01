@@ -96,7 +96,7 @@ function ns.UpdateItems()
     end
     if InCombatLockdown() then return end
     local hud = AttunePathTracker
-    local list = ns.db.hud and not ns.db.noItems and ns.guide and ns.state and wanted(ns.state) or {}
+    local list = ns.TrackerWanted() and not ns.db.noItems and ns.guide and ns.state and wanted(ns.state) or {}
     local left, right, top = hud:GetLeft(), hud:GetRight(), hud:GetTop()
     if not (left and right and top) then list = {} end
     shown = #list

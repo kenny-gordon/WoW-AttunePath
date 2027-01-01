@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.0.0-beta6
+
+Checked by simulation, not yet in the live game. Restart the game after updating: there is a new file.
+
+- The tracker and its item buttons hide in battlegrounds and come back when you leave. Options has a switch for it. The tracker
+  key or /ap hud brings them back for one battleground.
+- Leveling: class quests for all nine classes, on both sides. The guide lists what your class learns from quests (pets, forms,
+  totems, demons, stances, poisons, resurrection and mounts) and its good weapons and robes up to level 40. You only see the ones
+  for your own class and race. They are optional steps at the end of the route, and the tracker says when one is ready.
+- Weapons and robes disappear from the list once you are too high for them. What teaches you something stays.
+- Leveling: the 1-60 route is recalculated for all ten races. About 70 quests per side were missing from the old one, among them
+  Cutting Teeth in Durotar. By our estimate the new route is 4 to 7% faster, with a third less grinding.
+- Leveling: To Serve Kum'isha, A Little Luck and nine dungeon quests are gone from the lists. Questie marks them as not in this game.
+
 ## 1.0.0-beta5
 
 Checked by simulation, not yet in the live game.

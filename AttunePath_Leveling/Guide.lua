@@ -2,10 +2,12 @@
 local _, ns = ...
 setmetatable(ns, { __index = AttunePath }) -- the core's helpers (ns.QuestDone, ns.Refresh, ...)
 
+-- After an update the game only finds new files when it is started again. Until then there are no class quests.
+ns.classQuests, ns.classChains = ns.classQuests or {}, ns.classChains or {}
 local MAX = 60
 local function target() return ns.Goal("level", "level", MAX) end
 local RACE = { Alliance = 1, Horde = 2 } -- fallback when a race has no route of its own
-local quests, planned                    -- quest table; quest id -> true when the route has it
+local quests, planned                    -- quest table; quest id -> true when the route has it, or the quest it is a version of
 local level, dropped = 1, {}             -- both refreshed at the start of every evaluation
 
 -- What a quest pays at your level, from the client's own rule: full until five levels above it, then
@@ -107,13 +109,62 @@ local function sleepingBag(faction)
         } }
 end
 
+-- Class quests: what your class learns from quests (pets, forms, totems, stances ...) and its good gear quests. One optional
+-- stop for each, only for your class and race.
+local CLASS_VERB = { tame = "Use the Taming Rod on a %s", heal = "Heal %s, then cast Power Word: Fortitude on them", ["do"] = "%s", go = "%s",
+    kill = "Kill %s", talk = "Talk to %s", buy = "Get %s", use = "Get %s" }
+local function classStep(kind, id, index)
+    local quest = quests[id]
+    local step = { c = "lvl", opt = true, quest = id, class = true, key = id, use = quest.use }
+    local place = kind == "a" and quest[5] or quest[6]
+    if kind == "a" then
+        step.a, step.use = quest.ids or id, nil
+        step.text = ("Accept %s: %s"):format(quest[1], place[4])
+    elseif kind == "t" then
+        step.t = quest.ids or id
+        step.text = quest.how or ("Hand in %s: %s"):format(quest[1], place[4])
+    else
+        local o = quest[7][index]
+        local text = o[1] == "loot" and (o[6] and "Loot %s from " .. o[6] or "Loot %s") or CLASS_VERB[o[1]]
+        step.o, step.key = id, id .. "." .. index
+        if #quest[7] > 1 and o[1] ~= "do" then step.part = o[2]:gsub("^%d+ ", ""):gsub(" %(.*", ""):gsub("s$", "") end
+        step.text = text:format(o[2]) .. " |cff9d9d9d- " .. quest[1] .. "|r"
+        place = { o[3], o[4], o[5], o[3] == 0 and "no fixed place" or quest[1] .. ", " .. mapName(o[3]) }
+    end
+    step.at = place
+    return step
+end
+
+local function classStops(race)
+    local stops = {}
+    for _, chain in ipairs(ns.classChains[ns.class] or {}) do
+        local mine = false
+        for _, one in ipairs(chain[4]) do mine = mine or one == race end
+        if mine then
+            local first = ns.classQuests[chain[5][1]][4]
+            local stop = { title = ("Class quest: %s  |cff9d9d9dfrom level %d|r"):format(chain[1], first), tip = chain[2],
+                from = first, to = MAX, extra = true, class = chain[1], gear = chain[3], steps = {} }
+            for _, id in ipairs(chain[5]) do
+                local quest = ns.classQuests[id]
+                quests[id], planned[id] = quest, true
+                for _, version in ipairs(quest.ids or {}) do planned[version] = id end
+                stop.steps[#stop.steps + 1] = classStep("a", id)
+                for index in ipairs(quest[7]) do stop.steps[#stop.steps + 1] = classStep("o", id, index) end
+                stop.steps[#stop.steps + 1] = classStep("t", id)
+            end
+            stops[#stops + 1] = stop
+        end
+    end
+    return stops
+end
+
 local function build(faction)
     local data = (faction == "Horde" and ns.dataHorde or ns.dataAlliance)()
     local _, _, race = UnitRace("player")
     local route = data.routes[race] or data.routes[RACE[faction]]
     quests, planned = data.quests, {}
     for _, id in ipairs({ 79007, 79008, 79192, 79974, 79975, 79976, 79980 }) do planned[id] = true end
-    local stops, bag = {}, false
+    local stops, bag = classStops(race), false
     for _, line in ipairs(route) do
         local from, to = line:match("^G;(%d+);(%d+)$")
         local stop
@@ -143,7 +194,7 @@ local function build(faction)
     -- The stop a quest is accepted at decides when it is outdated.
     for _, stop in ipairs(stops) do
         for _, step in ipairs(stop.steps) do
-            if step.a and quests[step.a] then quests[step.a].stop = stop end
+            if step.a and not step.class and quests[step.a] then quests[step.a].stop = stop end
         end
     end
     return stops
@@ -158,13 +209,26 @@ end
 local isDropped
 local function open(id) return ns.QuestDone(id) or (planned[id] and not isDropped(id)) end
 
+-- A class quest stays, whatever your level: what it teaches is worth it. Only gear gets too old. When a later quest of the chain
+-- is under way, the earlier ones are behind you.
+local function classDropped(id, quest)
+    local function under(one) return ns.QuestDone(one) or ns.QuestOn(one) end
+    return ns.db.skip[id] or (quest.last and level > quest.last) or (quest.after and any(quest.after, under))
+        or (quest[8] and not any(quest[8], open))
+        or (quest[9] and any(quest[9], function(one) return not open(one) end))
+        or (quest[10] and any(quest[10], under)) or false
+end
+
 function isDropped(id)
+    if type(planned[id]) == "number" then id = planned[id] end -- a version of a class quest
     local known = dropped[id]
     if known ~= nil then return known end
     dropped[id] = false -- also stops a loop in the data
-    if ns.QuestDone(id) or ns.QuestOn(id) then return false end
     local quest, result = quests[id], false
-    if ns.db.skip[id] then result = true
+    local ids = quest and quest.ids or id
+    if ns.QuestDone(ids) or ns.QuestOn(ids) then return false end
+    if quest and quest == ns.classQuests[id] then result = classDropped(id, quest)
+    elseif ns.db.skip[id] then result = true
     elseif quest then
         local over = level - quest[2]
         result = level >= target() or over > 9 or (quest.stop and level > quest.stop.to + 2 and over > 4)
@@ -185,7 +249,7 @@ end
 
 local BAG = { [79192] = { 79007, 79008 }, [79980] = { 79192 }, [79974] = { 79980 }, [79975] = { 79974 }, [79976] = { 79975 } }
 local function canAccept(step)
-    local quest = quests[step.a]
+    local quest = quests[step.quest]
     if not quest then -- the sleeping bag chain
         return level >= 14 and (not BAG[step.a] or any(BAG[step.a], ns.QuestDone))
     end
@@ -216,7 +280,24 @@ local function comma(n)
     end
 end
 
+-- A class quest that teaches something and can go on now.
+local function classLine(list)
+    for _, view in ipairs(ns.state and ns.state.stops or {}) do
+        if view.stop.class and not view.stop.gear then
+            for _, row in ipairs(view.steps) do
+                if row.can then
+                    list:Add(("|cffffd100Class quest:|r %s"):format(view.stop.class), 0, { tip = row.step.text .. "\n" .. view.stop.tip
+                        .. "\n|cff9d9d9dClick: waypoint. All steps are at the end of the Route tab.|r",
+                        click = function() ns.SetWaypoint(row.step, true) end })
+                    return
+                end
+            end
+        end
+    end
+end
+
 local function tracker(list)
+    classLine(list)
     if level >= MAX or not lastMax then return end
     local parts = { ("Level %d, %d%%"):format(level, math.floor(100 * lastXP / lastMax)) }
     local time = GetTime() - started
@@ -307,6 +388,10 @@ local TIPS = {
         "Camping: a Leatherworker's Camp Tent gives rested XP, up to 5% of a level. Sit at any player's campsite you pass.",
         "The Cozy Sleeping Bag chain (level 14) is in the route as an extra. Lie in the bag for up to +3% XP.",
     } },
+    { "Class quests", {
+        "What your class learns from quests is at the end of the route, with the optional steps: pets, forms, totems, demons, stances "
+            .. "and mounts, and the better weapons and robes. The tracker says when one is ready.",
+    } },
     { "Killing faster", {
         "Fight mobs from two below to two above your level. Above that you miss more and each kill takes longer than its XP is worth.",
         "Buy or craft a weapon upgrade before anything else. Wand users: buy a wand early.",
@@ -333,6 +418,7 @@ end
 local function info(step)
     local quest = quests[step.quest]
     if not quest then return end
+    if quest[3] <= 0 then return ("Level %d class quest"):format(quest[2]) end
     return ("Level %d quest, %s XP for you"):format(quest[2], comma(xpFor(quest)))
 end
 

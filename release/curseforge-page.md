@@ -6,9 +6,9 @@
 
 **License:** GNU General Public License version 3 (GPLv3)
 
-**File:** `AttunePath-1.0.0-beta5.zip`, release type **Beta**, game version **WoW: Forever (1.60.1)**
+**File:** `AttunePath-1.0.0-beta6.zip`, release type **Beta**, game version **WoW: Forever (1.60.1)**
 
-**Changelog:** paste the 1.0.0-beta5 part of `AttunePath/CHANGELOG.md`
+**Changelog:** paste the 1.0.0-beta6 part of `AttunePath/CHANGELOG.md`
 
 **Logo:** `logo.png` (400 x 400)
 
@@ -26,7 +26,7 @@ AttunePath shows what to do next, ticks steps off as you do them, and sets a way
 
 ## Guides
 
-- **Leveling 1-60:** a route for every race, built from the quests that give the best experience for the time they take. It picks up at your level.
+- **Leveling 1-60:** a route for every race, built from the quests that give the best experience for the time they take. It picks up at your level. It also lists the class quests that teach you something, such as pets, forms, totems and mounts.
 - **Onyxia attunement:** the full chain to the Drakefire Amulet, for both factions.
 - **Tier 0.5 set:** the dungeon set upgrades, with materials and gold. Pick how far you want to go.
 - **Raid prep:** pick a raid and your spec, and get arcanums and a check of your enchants, consumables and resistances for your spec.
@@ -44,7 +44,7 @@ Onyxia, Tier 0.5, Raid prep and Reputation can run together as one route, so eac
 - A countdown for the 45-minute Baron run in Stratholme
 - A shopping list that adds up what your guides need, counting your bags and bank
 - Every guide is a separate addon that only loads when you use it, and you can turn off the ones you do not want
-- Key bindings, tracker and window size, and an option to hide the tracker in combat
+- Key bindings, tracker and window size, and options to hide the tracker in battlegrounds and in combat
 
 ## Commands
 

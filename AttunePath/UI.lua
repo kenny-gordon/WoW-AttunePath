@@ -393,8 +393,36 @@ function ns.SetFighting(on)
     if ns.db and ns.db.calm then ns.UpdateUI() end
 end
 
+-- Battlegrounds: nothing of the guides helps there, so the tracker and its item buttons stay away unless you ask for them.
+local peek = false -- asked for in this battleground
+local function awayHere()
+    if ns.db.inBG then return false end
+    local _, kind = GetInstanceInfo()
+    return kind == "pvp" or kind == "arena"
+end
+function ns.TrackerWanted()
+    if awayHere() then return peek end
+    return ns.db.hud or false
+end
+-- The key, /ap hud and the button by the minimap. In a battleground they bring it back for that one only.
+function ns.ToggleTracker()
+    if awayHere() then
+        peek = not peek
+        ns.UpdateUI()
+        return peek and "shown for this battleground." or "hidden for this battleground."
+    end
+    ns.SetOption("hud", not ns.db.hud)
+    return ns.db.hud and "shown." or "hidden. /ap hud or the Options tab brings it back."
+end
+-- After every loading screen.
+function ns.EnterWorld()
+    peek = false
+    if window and awayHere() then window:Hide() end
+    ns.UpdateUI()
+end
+
 local function drawHUD(state)
-    local show = ns.db.hud and not (ns.db.calm and fighting) or false
+    local show = ns.TrackerWanted() and not (ns.db.calm and fighting)
     hud:SetShown(show)
     if not show then return end
     hud.bar:Fill(partDone(state))
@@ -773,6 +801,8 @@ local function drawOptions(list)
     switch("Short tracker", db.small, "Only the current step.", function() ns.SetOption("small", not db.small or nil) end)
     switch("Lock the tracker", db.lock, "Locked: it cannot be dragged by accident.", function() ns.SetOption("lock", not db.lock or nil) end)
     switch("Hide the tracker in combat", db.calm, "It comes back when the fight is over.", function() ns.SetOption("calm", not db.calm or nil) end)
+    switch("Hide in battlegrounds", not db.inBG, "The tracker and its item buttons come back when you leave. To see them in one battleground only, use the "
+        .. "tracker key or /ap hud.", function() ns.SetOption("inBG", not db.inBG or nil) end)
     switch("Quest item buttons", not db.noItems, "Beside the tracker, for steps where you have to use an item. You can set keys for them too.",
         function() ns.SetOption("noItems", not db.noItems or nil) end)
     switch("Baron clock", not db.noClock, "Counts down the 45 minutes in Stratholme, beside the tracker. It starts when the Gauntlet Gate opens. "

@@ -23,7 +23,7 @@ if (!lua) { console.error('Lua 5.4 was not found. Install it, or set LUA to its 
 const parts = [
     ...['RA1', 'RA2', 'RA3', 'RA4', 'RH1', 'RH2', 'RH3', 'RH4'].map(p => ['reputation', p]),
     ['events', 'events'], ['level60', 'Alliance'], ['level60', 'Horde'],
-    ['leveling', 'start'],
+    ['leveling', 'start'], ...['class1', 'class2', 'class3'].map(p => ['leveling', p]),
     ...Array.from({ length: 25 }, (_, i) => ['leveling', String(i)]),
 ];
 const wanted = process.argv.slice(2).filter(a => !a.startsWith('--share='));
