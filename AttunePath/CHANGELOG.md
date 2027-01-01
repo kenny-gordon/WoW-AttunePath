@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0-beta7
+
+Checked by simulation, not yet in the live game.
+
+- Gold making: 33 quests that pay gold were missing from the list, such as Demon Dogs, Crystals of Power and Gahz'ridian.
+- Gold making: 17 quests are gone. They are not in this game or not open yet, need a reputation or skill first, or cannot be done alone.
+- Reputation: Look at the Size of It! is gone from the Thorium Brotherhood route. It is not in this game.
+
 ## 1.0.0-beta6
 
 Checked by simulation, not yet in the live game. Restart the game after updating: there is a new file.

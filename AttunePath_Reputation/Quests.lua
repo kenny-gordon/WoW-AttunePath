@@ -4,7 +4,6 @@
 local _, ns = ...
 ns.quests = {
     [7701] = { "WANTED: Overseer Maltorius", 45, 100, { 1427, 37.6, 26.5, "Wanted/Missing/Lost & Found" }, { 1427, 37.7, 26.6, "Lookout Captain Lolo Longstriker" } },
-    [7704] = { "Look at the Size of It!", 45, 100, false, { 1427, 38.4, 27.7, "Evonice Sootsmoker" }, nil, nil, nil, 18950 },
     [7722] = { "What the Flux?", 45, 100, { 1427, 38.8, 28.5, "Master Smith Burninate" }, { 1427, 38.8, 28.5, "Master Smith Burninate" } },
     [7723] = { "Curse These Fat Fingers", 45, 100, { 1427, 38.6, 27.8, "Hansel Heavyhands" }, { 1427, 38.6, 27.8, "Hansel Heavyhands" } },
     [7724] = { "Fiery Menace!", 45, 100, { 1427, 38.6, 27.8, "Hansel Heavyhands" }, { 1427, 38.6, 27.8, "Hansel Heavyhands" } },

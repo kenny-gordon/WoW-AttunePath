@@ -1,6 +1,6 @@
 -- Plays the seasonal events and gold guides on many dates and levels, and checks where quests are picked up.
 local dir,S=arg[1],arg[2]
-local RAW={} for i,q in pairs(dofile(S.."/data/quests.lua")) do RAW[i]={q[1],q[2],q[6]} end
+local RAW={} for i,q in pairs(dofile(S.."/data/quests.lua")) do RAW[i]={q[1],q[2],q[6]} RAW[i].all,RAW[i].any,RAW[i].ex,RAW[i].hidden=q[3],q[4],q.ex,q.hidden end
 local fails,checks=0,0
 local function check(c,m) checks=checks+1 if not c then fails=fails+1 if fails<25 then print("FAIL",m) end end return c end
 local OUT={}
@@ -120,6 +120,9 @@ local function run(faction,class,level,T,guide,pickid)
     env.Auctionator={API={v1={GetAuctionPriceByItemID=function(_,i) return i==12360 and 1000000 or 100000 end}}} core.ShowTab("cooldowns") flush() check(find("+75g"),who.." profit") check(find("a loss of"),who.." loss")
     bag[12363]=3 core.ShowTab("selling") flush() check(find("Worth about |cffffd10030g"),who.." worth") env.Auctionator=nil
     gold=gold+100000 gf.s_OnEvent(gf,"PLAYER_MONEY") flush() check(find("earned 10g"),who.." earned")
+    do local function same(a,b) a,b=a or {},b or {} if #a~=#b then return false end for i,x in ipairs(a) do if x~=b[i] then return false end end return true end local n,seen=0,{}
+      for _,q in ipairs(ns.quests) do local r=RAW[q[1]] local w=who.." gold quest "..q[1].." " n=n+1 check(r and not r.hidden,w.."hidden") check(r and r[1]==q[3] and (r[3] or 0)==0,w.."level, class") check(r and same(q[8],r.any) and same(q[9],r.all) and same(q[10],r.ex),w.."before")
+        local key=q[1]..(q[11] or "") check(not seen[key] and not (q[11] and seen[q[1]..""]),w.."twice") seen[key]=true for _,f in ipairs(q[8] or {}) do check(RAW[f],w.."unknown "..f) end check(q[5]>0 and q[5]<100 and q[6]>0 and q[6]<100,w.."place") end check(n>550,who.." gold quests "..n) end
     core.ShowTab("quests") flush() check((find("to take now")~=nil),who.." quests")
     local goal=level<50 and 100 or 1000 check(find("of "..goal),who.." goal") gold=goal*10000 upd() check(core.state.current==nil,who.." goal reached")
     core.ShowTab("farms") flush() local g=find("Goal: ") g.s_OnClick(g,"LeftButton") flush() check(core.state.current,who.." next goal") gold=goal*5000 upd()

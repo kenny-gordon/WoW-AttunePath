@@ -27,7 +27,7 @@ This is a beta: most routes have only been checked by simulation, not played fro
 `node tests/run.mjs` plays every guide from start to end against a stand-in for the game, for both sides and from different levels.
 It needs Node.js and Lua 5.4, and takes about a minute and a half.
 
-To release: set the version in every `.toc`, add its part to the changelog, then push a tag such as `v1.0.0-beta6`. GitHub runs the
+To release: set the version in every `.toc`, add its part to the changelog, then push a tag such as `v1.0.0-beta7`. GitHub runs the
 tests and, if they pass, makes the release and sends it to CurseForge.
 
 More: [commands and how to write a guide](AttunePath/README.md), [changelog](AttunePath/CHANGELOG.md),

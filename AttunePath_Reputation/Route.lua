@@ -238,8 +238,7 @@ function ns.BuildRoute(id, side)
         O(7727, "Kill 20 Incendosaurs in the Slag Pit. Keep the scales", ns.places.incendosaur)
         O(7701, "Kill Overseer Maltorius in the Slag Pit", 1427, 40.8, 35.9, "The Slag Pit")
         O(7722, "Take the Secret Plans: Fiery Flux beside him", 1427, 40.8, 35.9, "The Slag Pit")
-        A(7704, "Take Chambermaid Pillaclencher's Pillow in the Slag Pit and use it: Look at the Size of It! (+100)")
-        D(7704) D(7701) D(7728) D(7729) D(7723) D(7724) D(7727) D(7722)
+        D(7701) D(7728) D(7729) D(7723) D(7724) D(7727) D(7722)
         fill(326)
     elseif id == 2765 then
         local function R(at, text, s) add(ns.places[at], text, s) end
